@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stray Care</title>
+</head>
+<body>
+<!-- ===================================================================================== -->
+<!-- Display the current status of the database connection. -->
+<p>DB Connection Status:
+  <!-- An in-line placeholder to display connection status. -->
+  <span id="dbStatus"> </span>
+  <!-- A loading GIF, will be hided once get the status. -->
+  <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
+</p>
+
+<br><hr><br> <!-- ========================================================================= -->
+
+<div id="login-section">
+  <h2>Login</h2>
+  <div>
+    <label for="login-name">Name:</label><br>
+    <input type="text" id="login-name"><br><br>
+
+    <label for="login-id">Volunteer ID:</label><br>
+    <input type="text" id="login-id"><br><br>
+
+    <button id="login-button">Login</button>
+  </div>
+</div>
+
+<div id="register-section">
+  <h2>Register</h2>
+  <div>
+    <label for="register-name">Name:</label><br>
+    <input type="text" id="register-name"><br><br>
+
+    <label for="register-location">Location:</label><br>
+    <select id="register-location">
+      <option value="" disabled selected>Select</option>
+      <!-- Options will be populated dynamically -->
+    </select>
+    <button id="add-location-button">Add New</button><br><br>
+
+    <label for="register-phone">Phone:</label><br>
+    <input type="tel" id="register-phone"><br><br>
+
+    <button id="register-button">Register</button>
+  </div>
+</div>
+
+<script src="scripts.js"></script>
+
+</body>
+</html>
