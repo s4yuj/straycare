@@ -36,6 +36,52 @@ async function checkDbConnection() {
     });
 }
 
+// Send volunteerID, name tuple to server in a POST request to '/attempt-login'
+// server responds with statusCodes:
+// 404: volunteerID not in table -- output "please register first"
+// 401: volunteerID exists, name is incorrect -- "invalid credentials"
+// 302: login successful, redirect to "/home?user={volunteerID}"
+async function attemptLogin(event) {
+    event.preventDefault();
+    console.log('attempting login')
+
+    const idValue = document.getElementById('login-id').value;
+    const nameValue = document.getElementById('login-name').value;
+
+    const messageElement = document.getElementById('resultMessage');
+
+    if (!messageElement) {
+        console.error('resultMessage element not found');
+        return;
+    }
+
+    try {
+        const response = await fetch('/attempt-login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                id: idValue,
+                name: nameValue})
+        });
+
+        if (response.status === 200) {
+            const data = await response.json();
+            messageElement.textContent = data.message;
+            // Redirect to home page with user ID as a query parameter
+            window.location.href = `/home?user=${idValue}`;  
+        } else if (response.status === 401) {
+            messageElement.textContent = "Wrong credentials, try again."
+        } else if (response.status === 404) {
+            messageElement.textContent = "User does not exist, register first."
+        }
+    } catch (err) {
+        console.error("network or server error: ", err)
+        messageElement.textContent = "Network error, please try again later.";
+    }
+}
+
 // // Fetches data from the demotable and displays it.
 // async function fetchAndDisplayUsers() {
 //     const tableElement = document.getElementById('demotable');
@@ -78,34 +124,6 @@ async function checkDbConnection() {
 //     }
 // }
 //
-// // Inserts new records into the demotable.
-// async function insertDemotable(event) {
-//     event.preventDefault();
-//
-//     const idValue = document.getElementById('insertId').value;
-//     const nameValue = document.getElementById('insertName').value;
-//
-//     const response = await fetch('/insert-demotable', {
-//         method: 'POST',
-//         headers: {
-//             'Content-Type': 'application/json'
-//         },
-//         body: JSON.stringify({
-//             id: idValue,
-//             name: nameValue
-//         })
-//     });
-//
-//     const responseData = await response.json();
-//     const messageElement = document.getElementById('insertResultMsg');
-//
-//     if (responseData.success) {
-//         messageElement.textContent = "Data inserted successfully!";
-//         fetchTableData();
-//     } else {
-//         messageElement.textContent = "Error inserting data!";
-//     }
-// }
 //
 // // Updates names in the demotable.
 // async function updateNameDemotable(event) {
@@ -158,14 +176,17 @@ async function checkDbConnection() {
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
-window.onload = function() {
+document.addEventListener('DOMContentLoaded', function() {
     checkDbConnection();
-    // fetchTableData();
+    document.getElementById('login-button').addEventListener("click", attemptLogin);
+
+    console.log('resultMessage: ', document.getElementById('resultMessage'));
+
     // document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
     // document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
     // document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
     // document.getElementById("countDemotable").addEventListener("click", countDemotable);
-};
+});
 
 // General function to refresh the displayed table data. 
 // You can invoke this after any table-modifying operation to keep consistency.
