@@ -93,7 +93,88 @@ async function fetchVolunteer(volunteerID) {
     });
 }
 
+async function getLocationFromPlusCode(plusCode) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+        `SELECT city, neighbourhood FROM plusCodeLocation WHERE plusCode = :plusCode`,
+        [plusCode],
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        if (result.rows.length === 0) {
+            return 'Unknown Location';
+        }
+
+
+        return result.rows[0].CITY + ', ' + result.rows[0].NEIGHBOURHOOD;
+    });
+}
+
+async function getDateStringFromDate(date) {
+    if (!date) {
+        return null;
+    }
+
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    return new Date(date).toLocaleDateString('en-US', options);
+}
+
+// fetches all animals for a given volunteerID.
+// finds list of locations for volunteerID
+// then fetches all animals in those locations
+// returns a json object with 
+//      'animalType', 
+//       'name', 
+//       'location', 
+//       'lastFed', 
+//       'animalID' (for link to animal page)
+async function fetchAnimalsForVolunteer(volunteerID) {
+    return await withOracleDB(async (connection) => {
+        // Add validation for volunteerID
+        if (!volunteerID) {
+            return null;
+        }
+
+        // fetch all animals in the locations of a volunteer
+        const animalsByLocation = await connection.execute(
+                `SELECT a.animalType, a.name, a.animalID, a.plusCode AS location
+                FROM Animal a, Volunteer v, VolunteerLocationMapping vlm
+                WHERE v.volunteerID = :volunteerID
+                AND vlm.volunteerID = v.volunteerID
+                AND a.plusCode = vlm.plusCode`, 
+                [parseInt(volunteerID)],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+
+        for (const animal of animalsByLocation.rows) {
+            // fetch the last fed date for each animal
+            const lastFedResult = await connection.execute(
+                `SELECT MAX(fe.eventDate) as LASTFED
+                FROM FeedingEvent fe
+                INNER JOIN AnimalFedBy afb ON fe.eventID = afb.eventID
+                WHERE afb.animalID = :animalID`, 
+                [animal.ANIMALID], 
+                {   autoCommit: true, 
+                    outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+            // Handle the case where lastFed might be null
+            const lastFedData = lastFedResult.rows[0];
+            animal.LASTFED = (lastFedData && lastFedData.LASTFED) ? lastFedData.LASTFED : 'N/A';
+
+            animal.LOCATION = await getLocationFromPlusCode(animal.LOCATION);
+            animal.LASTFED = await getDateStringFromDate(animal.LASTFED);
+        }
+        
+        return animalsByLocation.rows;
+    }).catch((error) => {
+        console.error('Error fetching animals for volunteer:', error);
+        return null; // Return null on error to match your other functions
+    });
+}
+
 module.exports = {
     testOracleConnection,
     fetchVolunteer,
+    fetchAnimalsForVolunteer
 };

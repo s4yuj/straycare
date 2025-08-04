@@ -88,8 +88,6 @@ async function attemptLogin(event) {
 document.addEventListener('DOMContentLoaded', function() {
     checkDbConnection();
     document.getElementById('login-button').addEventListener("click", attemptLogin);
-
-    console.log('resultMessage: ', document.getElementById('resultMessage'))
 });
 
 // General function to refresh the displayed table data. 

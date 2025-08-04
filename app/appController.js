@@ -30,6 +30,9 @@ router.post('/attempt-login', async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
+
+    console.log(`Attempting login for ID: ${id}, Name: ${name}`);
+    console.log(`Fetched user: ${JSON.stringify(user)}`);
   
     if (user.NAME.toLowerCase() === name.toLowerCase()) {
         markLoggedIn(user.VOLUNTEERID);
@@ -58,8 +61,25 @@ router.post('/attempt-login', async (req, res) => {
   
     res.json({
       name: user.NAME,
-      phone: user.PHONE
+      phone: user.PHONE, 
+      id: user.VOLUNTEERID
     });
   });
+
+
+  router.get('/animals', async (req, res) => {
+    const volunteerID = req.query.user;
+
+    console.log(`Fetching animals for volunteer ID: ${volunteerID}`);
+
+    const animals = await appService.fetchAnimalsForVolunteer(volunteerID);
+    if (!animals) {
+        return res.status(404).json({ message: 'No animals found for this volunteer' });
+    }
+
+    res.json(animals);
+  });
+
+
 
 module.exports = router;

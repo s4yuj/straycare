@@ -8,49 +8,113 @@
 <body>
 
   <h1>Welcome to StrayCare</h1>
-  <p id="volunteer-info">Loading volunteer info...</p>
+  <h2 id="volunteer-info">Loading volunteer info...</h2>
 
   <hr><br>
 
   <!-- === ANIMAL MANAGEMENT === -->
   <section>
-    <h2>Animal Management</h2>
-    <button id="view-animals-btn">View My Animals</button>
+    <h2>Animals near you</h2>
+    <table id="animals-table">
+      <thead>
+        <tr>
+          <th>Animal</th>
+          <th>Name</th>
+          <th>Location</th>
+          <th>Last Fed</th>
+        </tr>
+      </thead>
+      <tbody id='animals-table-body'>
+        <tr>
+          <td>Loading...</td>
+          <td>Loading...</td>
+          <td>Loading...</td>
+          <td>Loading...</td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <!-- <button id="view-animals-btn">View My Animals</button>
     <button id="register-animal-btn">Register New Animal</button>
-    <button id="update-location-btn">Update Animal Location</button>
+    <button id="update-location-btn">Update Animal Location</button> -->
   </section>
 
   <br><hr><br>
 
   <!-- === FEEDING EVENTS === -->
-  <section>
+  <!-- <section>
     <h2>Feeding Events</h2>
     <button id="log-feeding-btn">Log New Feeding</button>
     <button id="view-feed-history-btn">View Feeding History</button>
   </section>
 
-  <br><hr><br>
+  <br><hr><br> -->
 
   <!-- === VACCINATION TRACKING === -->
-  <section>
+  <!-- <section>
     <h2>Vaccination Records</h2>
     <button id="record-vaccination-btn">Record Vaccination</button>
     <button id="view-vaccine-history-btn">View Vaccine History</button>
   </section>
 
-  <br><hr><br>
+  <br><hr><br> -->
 
   <!-- === COMMUNITY & LOCATION === -->
   <section>
-    <h2>My Community</h2>
-    <button id="view-community-btn">View My Community</button>
-    <button id="view-locations-btn">View My Locations</button>
-    <button id="join-leave-community-btn">Join / Leave Community</button>
+    <h2>Community</h2>
+    <div id="community-options">
+      <button id="join-community-btn">Join Community</button>
+      <button id="create-community-btn">Create Community</button><br><br>
+    </div>
+    <div id="create-community-form">
+      <label for="community-name">Community Name:</label>
+      <input type="text" id="community-name">
+      <label for="community-name">Community Name:</label>
+      <input type="text" id="community-name">
+      <label for="community-description">Community Description:</label>
+      <input type="text" id="community-description">
+
+      <button id="submit-community-btn">Submit</button><br><br>
+    <div id="join-community-options">
+      <table id="community-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Location</th>
+          <th>Members</th> <!--number of members -->
+        </tr>
+      </thead>
+      <tbody id='community-table-body'>
+        <tr>
+          <td>Loading...</td>
+          <td>Loading...</td>
+          <td>Loading...</td>
+        </tr>
+      </tbody>
+    </table><br>
+    </div>
+    <div id="current-community-info">
+      <table id="members-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Last Activity</th> <!--number of members -->
+        </tr>
+      </thead>
+      <tbody id='members-table-body'>
+        <tr>
+          <td>Loading...</td>
+          <td>Loading...</td>
+        </tr>
+      </tbody>
+    </table><br>
+    <button id="leave-community-btn">Leave Community</button>
+    </div>
   </section>
 
   <br><hr><br>
 
-  <!-- === ADMIN / OVERVIEW === -->
+  <!-- === ADMIN / OVERVIEW ===
   <section>
     <h2>Global Reports & Search</h2>
     <button id="search-animal-btn">Search for Animals</button>
@@ -58,25 +122,11 @@
     <button id="view-all-events-btn">All Feeding & Vaccination Events</button>
   </section>
 
-  <br><hr><br>
+  <br><hr><br> -->
 
   <button id="logout-btn" style="background-color: crimson;">Log Out</button>
 
-  <script>
-    // Populate volunteer info
-    window.onload = async () => {
-      const res = await fetch('/volunteer-info');
-      const infoElem = document.getElementById('volunteer-info');
-
-      if (res.status !== 200) {
-        infoElem.innerText = 'You are not logged in. Please log in first.';
-        return;
-      }
-
-      const data = await res.json();
-      infoElem.innerText = `Logged in as: ${data.name} (Phone: ${data.phone})`;
-    };
-  </script>
+  <script src="home_scripts.js"></script>
 
 </body>
 </html>
