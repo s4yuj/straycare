@@ -70,7 +70,7 @@ async function attemptLogin(event) {
             const data = await response.json();
             messageElement.textContent = data.message;
             // Redirect to home page with user ID as a query parameter
-            window.location.href = `/home?user=${idValue}`;  
+            window.location.href = `/home.html`;  
         } else if (response.status === 401) {
             messageElement.textContent = "Wrong credentials, try again."
         } else if (response.status === 404) {
