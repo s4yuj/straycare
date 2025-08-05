@@ -36,14 +36,14 @@ async function fetchAnimalsForUser(volunteerID) {
         const animalsTable = document.getElementById('animals-table-body');
         animalsTable.innerHTML = animals.map(animal => `
             <tr>
-                <td style="font-size: 2em;">${animal.ANIMALTYPE === 'Dog' ? '🐶' : '🐱'}</td>
-                <td>
-                    <a href="/animal-info?animalID=${animal.ANIMALID}">
-                    ${animal.NAME}
-                    </a>
-                </td>
-                <td>${animal.LOCATION}</td>
-                <td>${animal.LASTFED}</td>
+            <td style="font-size: 2em;">${animal.ANIMALTYPE === 'Dog' ? '🐶' : '🐱'}</td>
+            <td>
+                <a href="/animal.html?id=${animal.ANIMALID}">
+                ${animal.NAME}
+                </a>
+            </td>
+            <td>${animal.LOCATION}</td>
+            <td>${animal.LASTFED}</td>
             </tr>
         `).join('');
         } catch (error) {
