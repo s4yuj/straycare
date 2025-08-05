@@ -80,6 +80,147 @@ router.post('/attempt-login', async (req, res) => {
     res.json(animals);
   });
 
+  router.get('/animal/:id', async (req, res) => {
+    try {
+      const animalID = parseInt(req.params.id);
+      const cookies = cookie.parse(req.headers.cookie || '');
+      const volunteerID = cookies.volunteerID;
+      const { isLoggedIn } = require('./sessionCache');
+  
+      if (!volunteerID || !isLoggedIn(volunteerID)) {
+        return res.status(401).json({ message: 'Not logged in' });
+      }
+  
+      const isAuthorized = await appService.isVolunteerAllowedToViewAnimal(volunteerID, animalID);
+      if (!isAuthorized) {
+        return res.status(403).json({ message: 'Unauthorized' });
+      }
+  
+      const animal = await appService.fetchAnimalFullProfile(animalID);
+      if (!animal) return res.status(404).json({ message: 'Animal not found' });
+  
+      res.json(animal);
+  
+    } catch (err) {
+      console.error("Error in /animal/:id:", err);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });  
 
+  router.get('/animal/:id/feed-history', async (req, res) => {
+    const animalID = parseInt(req.params.id);
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { isLoggedIn } = require('./sessionCache');
+  
+    if (!volunteerID || !isLoggedIn(volunteerID)) {
+      return res.status(401).json({ message: 'Not logged in' });
+    }
+  
+    const isAuthorized = await appService.isVolunteerAllowedToViewAnimal(volunteerID, animalID);
+    if (!isAuthorized) {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+  
+    try {
+      const history = await appService.fetchFeedingHistory(animalID);
+      res.json(history);
+    } catch (err) {
+      console.error('Error fetching feeding history:', err);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
+
+  router.get('/animal/:id/vaccination-records', async (req, res) => {
+    const animalID = parseInt(req.params.id);
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { isLoggedIn } = require('./sessionCache');
+  
+    if (!volunteerID || !isLoggedIn(volunteerID)) {
+      return res.status(401).json({ message: 'Not logged in' });
+    }
+  
+    const isAuthorized = await appService.isVolunteerAllowedToViewAnimal(volunteerID, animalID);
+    if (!isAuthorized) {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+  
+    try {
+      const records = await appService.fetchVaccinationRecords(animalID);
+      res.json(records);
+    } catch (err) {
+      console.error('Error fetching vaccination records:', err);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });  
+
+  router.post('/animal/:id/edit', async (req, res) => {
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { isLoggedIn } = require('./sessionCache');
+  
+    if (!volunteerID || !isLoggedIn(volunteerID)) {
+      return res.status(401).json({ message: 'Not logged in' });
+    }
+  
+    const animalID = parseInt(req.params.id, 10);
+    const authorised = await appService.isVolunteerAllowedToViewAnimal(volunteerID, animalID);
+    if (!authorised) return res.status(403).json({ message: 'Unauthorized' });
+  
+    const { description, age, sex, trained } = req.body;
+  
+    try {
+      await appService.updateAnimalEditableFields(animalID, { description, age, sex, trained });
+      return res.status(200).json({ message: 'Animal updated' });
+    } catch (err) {
+      console.error('Update failed:', err);
+      return res.status(500).json({ message: 'Update failed' });
+    }
+  });
+  
+  router.get('/vaccines', async (req, res) => {
+    try {
+        const vaccines = await appService.fetchAllVaccines();
+        res.json(vaccines);
+    } catch (err) {
+        console.error('Error fetching vaccines:', err);
+        res.status(500).json({ message: 'Failed to fetch vaccines' });
+    }
+});
+
+router.get('/vets', async (req, res) => {
+    try {
+        const vets = await appService.fetchAllVets();
+        res.json(vets);
+    } catch (err) {
+        console.error('Error fetching vets:', err);
+        res.status(500).json({ message: 'Failed to fetch vets' });
+    }
+});
+
+router.post('/animal/:id/add-vaccine', async (req, res) => {
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { isLoggedIn } = require('./sessionCache');
+
+    if (!volunteerID || !isLoggedIn(volunteerID)) {
+        return res.status(401).json({ message: 'Not logged in' });
+    }
+
+    const animalID = parseInt(req.params.id, 10);
+    const authorised = await appService.isVolunteerAllowedToViewAnimal(volunteerID, animalID);
+    if (!authorised) return res.status(403).json({ message: 'Unauthorized' });
+
+    const { vaccineID, vetID } = req.body;
+
+    try {
+        await appService.logVaccination(animalID, vaccineID, vetID);
+        return res.status(200).json({ message: 'Vaccination recorded' });
+    } catch (err) {
+        console.error('Vaccination log failed:', err);
+        return res.status(500).json({ message: 'Insert failed' });
+    }
+});
 
 module.exports = router;

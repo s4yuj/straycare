@@ -38,7 +38,7 @@ async function fetchAnimalsForUser(volunteerID) {
             <tr>
             <td style="font-size: 2em;">${animal.ANIMALTYPE === 'Dog' ? '🐶' : '🐱'}</td>
             <td>
-                <a href="/animals?user=${volunteerID}">
+                <a href="/animal.html?id=${animal.ANIMALID}">
                 ${animal.NAME}
                 </a>
             </td>

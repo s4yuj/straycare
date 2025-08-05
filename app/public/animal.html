@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>StrayCare | Animal Profile</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <h1 id="animal-name">Loading...</h1>
+
+    <section style="display: flex; justify-content: space-between; gap: 2rem; padding: 1rem;">
+
+        <div id="animal-info" style="flex: 1; border-right: 1px solid #ccc; padding-right: 1rem;">
+            <h2>Animal Details</h2>
+            <ul>
+                <li><strong>Type:</strong> <span id="type"></span></li>
+                <li><strong>Breed:</strong> <span id="breed"></span></li>
+                <li><strong>Description:</strong> <span id="description"></span></li>
+                <li><strong>Age:</strong> <span id="age"></span></li>
+                <li><strong>Sex:</strong> <span id="sex"></span></li>
+                <li><strong>Location:</strong> <span id="location"></span></li>
+                <li id="dog-extra"><strong>Trained:</strong> <span id="trained"></span></li>
+                <li id="cat-extra"><strong>Declawed:</strong> <span id="declawed"></span></li>
+                <li id="cat-extra"><strong>Ear-Tipped:</strong> <span id="eartipped"></span></li>
+                <li><strong>Last Fed:</strong> <span id="last-fed"></span></li>
+                <li><strong>Fed By:</strong> <span id="last-fed-by"></span></li>
+            </ul>
+        </div>
+
+        <div id="vaccination-info" style="flex: 1;">
+            <h2>Vaccination Records</h2>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="text-align: left; padding: 8px 12px; width: 20%;">Vaccine</th>
+                        <th style="text-align: left; padding: 8px 12px; width: 25%;">Protects Against</th>
+                        <th style="text-align: left; padding: 8px 12px; width: 10%;">Dose</th>
+                        <th style="text-align: left; padding: 8px 12px; width: 25%;">Vet</th>
+                        <th style="text-align: left; padding: 8px 12px; width: 20%;">Date</th>
+                    </tr>
+                </thead>
+                <tbody id="vaccination-table-body">
+                    <tr>
+                        <td colspan="5" style="padding: 8px 12px;">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section style="padding: 1rem;">
+        <h2>Feeding History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Volunteer</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody id="feeding-table-body">
+                <tr>
+                    <td colspan="3">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section style="padding: 1rem;">
+        <h2>Actions</h2>
+        <button id="edit-animal-btn">Edit Animal Info</button>
+        <button id="add-feeding-btn">Add Feeding Event</button>
+        <button id="add-vaccine-btn">Add Vaccination Record</button>
+    </section>
+
+    <!-- ===== Fullscreen Overlay ===== -->
+    <div id="edit-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+       z-index:9999;align-items:center;justify-content:center;">
+        <div id="edit-modal" style="background:#fff;border-radius:8px;width:360px;max-width:90%;
+         padding:1.5rem;box-shadow:0 4px 16px rgba(0,0,0,0.25);
+         display:flex;flex-direction:column;gap:1rem;">
+            <h3 style="margin:0;font-size:1.25rem;">Edit Animal Info</h3>
+            <form id="edit-animal-form" style="display:flex;flex-direction:column;gap:1rem;">
+                <!-- Age -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Age
+                    <input type="number" id="edit-age" min="0" required
+                        style="padding:0.3rem;border:1px solid #ccc;border-radius:4px;">
+                </label>
+
+                <!-- Sex -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Sex
+                    <select id="edit-sex" style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;">
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                    </select>
+                </label>
+
+                <!-- Breed Description -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Breed Description
+                    <textarea id="edit-description" rows="3"
+                        style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;"></textarea>
+                </label>
+
+                <!-- Trained -->
+                <label id="edit-trained-wrapper" style="display:flex;flex-direction:column;gap:0.5rem;">
+                    <span style="font-weight:500;">Trained (Dog only)</span>
+                    <div style="display:flex;gap:1.5rem;">
+                        <label style="display:flex;align-items:center;gap:0.25rem;">
+                            <input type="radio" name="trained" id="trained-yes" value="Y"> Yes
+                        </label>
+                        <label style="display:flex;align-items:center;gap:0.25rem;">
+                            <input type="radio" name="trained" id="trained-no" value="N"> No
+                        </label>
+                    </div>
+                </label>
+
+                <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                    <button type="button" id="cancel-edit-btn" style="padding:0.5rem 1rem;background:#c0c0c0;border:none;
+                  border-radius:4px;cursor:pointer;">Discard</button>
+                    <button type="submit" id="save-edit-btn" style="padding:0.5rem 1rem;background:#0069d9;color:#fff;border:none;
+                  border-radius:4px;cursor:pointer;">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Vaccination Modal ===== -->
+    <div id="vaccine-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+z-index:9999;align-items:center;justify-content:center;">
+        <div id="vaccine-modal" style="background:#fff;border-radius:8px;width:360px;max-width:90%;
+padding:1.5rem;box-shadow:0 4px 16px rgba(0,0,0,0.25);
+display:flex;flex-direction:column;gap:1rem;">
+            <h3 style="margin:0;font-size:1.25rem;">Add Vaccination Record</h3>
+            <form id="vaccine-form" style="display:flex;flex-direction:column;gap:1rem;">
+
+                <!-- Vaccine dropdown -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Vaccine
+                    <select id="vaccine-select" required
+                        style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;">
+                        <option value="">Select vaccine</option>
+                    </select>
+                </label>
+
+                <!-- Vet dropdown -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Vet
+                    <select id="vet-select" required style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;">
+                        <option value="">Select vet</option>
+                    </select>
+                </label>
+
+                <!-- Optional: placeholder for future "Add new vet" -->
+                <button type="button" disabled
+                    style="padding:0.25rem;border:none;background:transparent;color:#777;cursor:not-allowed;text-align:left;">
+                    + Add New Vet (coming soon)
+                </button>
+
+                <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                    <button type="button" id="cancel-vaccine-btn" style="padding:0.5rem 1rem;background:#c0c0c0;border:none;
+             border-radius:4px;cursor:pointer;">Discard</button>
+                    <button type="submit" id="save-vaccine-btn" style="padding:0.5rem 1rem;background:#0069d9;color:#fff;border:none;
+             border-radius:4px;cursor:pointer;">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="animal_scripts.js"></script>
+</body>
+
+</html>

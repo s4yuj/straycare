@@ -16,7 +16,7 @@ END;
 
 CREATE TABLE BreedInfo (
     breed VARCHAR2(20) PRIMARY KEY,
-    description CLOB
+    description VARCHAR2(500)
 );
 
 CREATE TABLE ProvinceCountry (
@@ -63,7 +63,7 @@ CREATE TABLE Community (
     communityID INTEGER PRIMARY KEY,
     plusCode VARCHAR2(15) NOT NULL,
     name VARCHAR2(50) NOT NULL,
-    description CLOB,
+    description VARCHAR2(500),
     FOREIGN KEY (plusCode) REFERENCES PlusCodeLocation(plusCode)
 );
 
@@ -127,7 +127,7 @@ CREATE TABLE AnimalVaccinationEvent (
 CREATE TABLE FeedingEvent (
     eventID INTEGER PRIMARY KEY,
     volunteerID INTEGER NOT NULL,
-    notes CLOB,
+    notes VARCHAR2(500),
     eventDate DATE NOT NULL,
     FOREIGN KEY (volunteerID) REFERENCES Volunteer(volunteerID)
 );
@@ -190,7 +190,7 @@ INSERT INTO ProvinceCountry (province, country) VALUES
 INSERT INTO ProvinceCountry (province, country) VALUES
 ('Berlin', 'Germany');
 INSERT INTO ProvinceCountry (province, country) VALUES
-('Ciudad de México', 'Mexico');
+('Ciudad de Mexico', 'Mexico');
 
 --need to add more locations in one city for groupby functionality
 INSERT INTO CityNeighbourhood (city, neighbourhood, province) VALUES
@@ -202,7 +202,7 @@ INSERT INTO CityNeighbourhood (city, neighbourhood, province) VALUES
 INSERT INTO CityNeighbourhood (city, neighbourhood, province) VALUES
 ('Berlin', 'Mitte', 'Berlin');
 INSERT INTO CityNeighbourhood (city, neighbourhood, province) VALUES
-('Mexico City', 'Centro Histórico', 'Ciudad de México');
+('Mexico City', 'Centro Histórico', 'Ciudad de Mexico');
 
 INSERT INTO PlusCodeLocation (plusCode, city, neighbourhood) VALUES
 ('849VQJ76+3W', 'San Francisco', 'Presidio');
