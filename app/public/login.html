@@ -44,10 +44,30 @@
 
     <label for="register-location">Location:</label><br>
     <select id="register-location">
-      <option value="" disabled selected>Select</option>
+      <option value="" disabled selected>Select Location</option>
       <!-- Options will be populated dynamically -->
     </select>
     <button id="add-location-button">Add New</button><br><br>
+    <div id="new-location-container" style="display: none;">
+      <label for="location-neighbourhood">Neighbourhood:</label>
+      <input type="text" id="location-neighbourhood"><br>
+
+      <label for="location-city">City:</label>
+      <input type="text" id="location-city"><br>
+
+      <label for="location-province">Province:</label>
+      <input type="text" id="location-province"><br>
+
+      <label for="location-country">Country:</label>
+      <input type="text" id="location-country"><br>
+
+      <button id="save-location-button">Save Location</button>
+      <button id="cancel-location-button">Cancel</button>
+      <br>
+
+    </div>
+    <div id="location-message" style="color: red; display: none;"></div>
+    <br>
 
     <label for="register-phone">Phone:</label><br>
     <input type="tel" id="register-phone"><br><br>
