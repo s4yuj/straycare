@@ -11,7 +11,6 @@ END;
 /
 
 -----------------------------
-
 -- Step 1: Reference Tables
 
 CREATE TABLE BreedInfo (
@@ -48,7 +47,7 @@ CREATE TABLE Vet (
 );
 
 CREATE TABLE Volunteer (
-    volunteerID INTEGER PRIMARY KEY,
+    volunteerID INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR2(50) NOT NULL,
     phone VARCHAR2(20) UNIQUE
 );
@@ -70,7 +69,7 @@ CREATE TABLE Community (
 -- Step 2: Animal Tables
 
 CREATE TABLE Animal (
-    animalID INTEGER PRIMARY KEY,
+    animalID INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     breed VARCHAR2(20) NOT NULL,
     name VARCHAR2(20),
     age INTEGER,
@@ -159,7 +158,7 @@ CREATE TABLE VolunteerLocationMapping (
 
 ----------------------
 
---- NEEDS TO BE FIXED (data is not stray-centric)
+--- THIS NEEDS TO BE FIXED (data is not stray-centric)
 INSERT INTO BreedInfo (breed, description) VALUES
 ('Labrador', 'Friendly and outgoing, great family dog.');
 INSERT INTO BreedInfo (breed, description) VALUES
@@ -248,59 +247,59 @@ INSERT INTO Vet (vetID, name, address, phone) VALUES
 INSERT INTO Vet (vetID, name, address, phone) VALUES
 (5, 'Dr. Romero', '654 Calle Animal', '5678901234');
 
-INSERT INTO Volunteer (volunteerID, name, phone) VALUES
-(1, 'Sayuj', '9991112233');
-INSERT INTO Volunteer (volunteerID, name, phone) VALUES
-(2, 'Carlos Rivera', '8882223344');
-INSERT INTO Volunteer (volunteerID, name, phone) VALUES
-(3, 'Yuki Tanaka', '7773334455');
-INSERT INTO Volunteer (volunteerID, name, phone) VALUES
-(4, 'Hans Meier', '6664445566');
-INSERT INTO Volunteer (volunteerID, name, phone) VALUES
-(5, 'Lucía Gómez', '5555556677');
+INSERT INTO Volunteer (name, phone) VALUES
+('Sayuj', '9991112233');
+INSERT INTO Volunteer (name, phone) VALUES
+('Carlos Rivera', '8882223344');
+INSERT INTO Volunteer (name, phone) VALUES
+('Yuki Tanaka', '7773334455');
+INSERT INTO Volunteer (name, phone) VALUES
+('Hans Meier', '6664445566');
+INSERT INTO Volunteer (name, phone) VALUES
+('Lucía Gómez', '5555556677');
 
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(1, 'Labrador', 'Buddy', 4, 'M', '849VQJ76+3W', 'Dog');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(2, 'Persian', 'Luna', 3, 'F', '7JC5RGR9+52', 'Cat');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(3, 'Beagle', 'Charlie', 5, 'M', '4RRH46MQ+X4', 'Dog');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(4, 'Siamese', 'Milo', 2, 'M', '9F4MGC65+6X', 'Cat');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(5, 'Pug', 'Daisy', 6, 'F', '76F2CRV5+XW', 'Dog');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(6, 'German Shepherd', 'Max', 4, 'M', '849VQJ76+3W', 'Dog');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(7, 'Bengal', 'Cleo', 3, 'F', '7JC5RGR9+52', 'Cat');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(8, 'Golden Retriever', 'Bailey', 5, 'F', '4RRH46MQ+X4', 'Dog');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(9, 'Maine Coon', 'Shadow', 2, 'M', '9F4MGC65+6X', 'Cat');
-INSERT INTO Animal (animalID, breed, name, age, sex, plusCode, animalType) VALUES
-(10, 'Ragdoll', 'Nala', 1, 'F', '76F2CRV5+XW', 'Cat');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Labrador', 'Buddy', 4, 'M', '849VQJ76+3W', 'Dog');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Persian', 'Luna', 3, 'F', '7JC5RGR9+52', 'Cat');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Beagle', 'Charlie', 5, 'M', '4RRH46MQ+X4', 'Dog');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Siamese', 'Milo', 2, 'M', '9F4MGC65+6X', 'Cat');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Pug', 'Daisy', 6, 'F', '76F2CRV5+XW', 'Dog');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('German Shepherd', 'Max', 4, 'M', '849VQJ76+3W', 'Dog');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Bengal', 'Cleo', 3, 'F', '7JC5RGR9+52', 'Cat');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Golden Retriever', 'Bailey', 5, 'F', '4RRH46MQ+X4', 'Dog');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Maine Coon', 'Shadow', 2, 'M', '9F4MGC65+6X', 'Cat');
+INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
+('Ragdoll', 'Nala', 1, 'F', '76F2CRV5+XW', 'Cat');
 
-INSERT INTO Dog (animalID, isTrained) VALUES
-(1, 'Y');
-INSERT INTO Dog (animalID, isTrained) VALUES
-(3, 'N');
-INSERT INTO Dog (animalID, isTrained) VALUES
-(5, 'Y');
-INSERT INTO Dog (animalID, isTrained) VALUES
-(6, 'Y');
-INSERT INTO Dog (animalID, isTrained) VALUES
-(8, 'N');
+-- INSERT INTO Dog (animalID, isTrained) VALUES
+-- (, 'Y');
+-- INSERT INTO Dog (animalID, isTrained) VALUES
+-- (, 'N');
+-- INSERT INTO Dog (animalID, isTrained) VALUES
+-- (, 'Y');
+-- INSERT INTO Dog (animalID, isTrained) VALUES
+-- (, 'Y');
+-- INSERT INTO Dog (animalID, isTrained) VALUES
+-- (, 'N');
 
-INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
-(2, 'N', 'Y');
-INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
-(4, 'Y', 'N');
-INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
-(7, 'N', 'Y');
-INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
-(9, 'Y', 'Y');
-INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
-(10, 'N', 'N');
+-- INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
+-- (, 'N', 'Y');
+-- INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
+-- (, 'Y', 'N');
+-- INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
+-- (7, 'N', 'Y');
+-- INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
+-- (9, 'Y', 'Y');
+-- INSERT INTO Cat (animalID, isDeclawed, isEarTipped) VALUES
+-- (10, 'N', 'N');
 
 INSERT INTO AnimalVaccinationRecord (recordID, animalID, vaccineID, dateGiven)
 VALUES (1, 1, 1, TO_DATE('2024-01-10', 'YYYY-MM-DD'));

@@ -32,11 +32,48 @@
           <td>Loading...</td>
         </tr>
       </tbody>
-    </table>
-    
-    <!-- <button id="view-animals-btn">View My Animals</button>
-    <button id="register-animal-btn">Register New Animal</button>
-    <button id="update-location-btn">Update Animal Location</button> -->
+    </table><br>
+    <button id="add-animal-btn" style="display: inline-block;">Add New Animal</button>
+    <div id="add-animal-form" style="display: none;">
+      <fieldset style="display: inline-block; padding: 1rem; border: 1px solid #ccc; margin-top: 1rem;">
+        <legend>Animal Information:</legend>
+        <label style="display: inline-flex; align-items: center; font-size: 2rem;">
+          <input type="radio" name="animal-type" value="Cat">
+          🐱
+        </label>
+        <br>
+        <label style="display: inline-flex; align-items: center; font-size: 2rem;">
+          <input type="radio" name="animal-type" value="Dog">
+          🐶
+        </label>
+        <br>
+        <label for="animal-name">Name:</label>
+        <input type="text" id="animal-name"><br>
+
+        <!-- needs to be populated with the user's locations-->
+        <label for="animal-location">Location:</label>
+        <select id="animal-location">
+          <option value="" disabled selected>Select location</option>
+        </select><br>
+
+        <label for="animal-breed">Breed:</label>
+        <input type="text" id="animal-breed"><br>
+
+        <label for="animal-sex">Sex:</label>
+        <select id="animal-sex">
+          <option value="" disabled selected>Select sex</option>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+        </select><br>
+
+        <label for="animal-age">Age:</label>
+        <input type="number" id="animal-age"><br>
+
+        <button id="submit-animal-btn">Submit</button>
+        <button id="cancel-animal-btn">Cancel</button>
+      </fieldset>
+    </div>
+    <div id="add-animal-message" style="display: none;"></div>
   </section>
 
   <br><hr><br>
