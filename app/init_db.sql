@@ -201,7 +201,7 @@ INSERT INTO CityNeighbourhood (city, neighbourhood, province) VALUES
 INSERT INTO CityNeighbourhood (city, neighbourhood, province) VALUES
 ('Berlin', 'Mitte', 'Berlin');
 INSERT INTO CityNeighbourhood (city, neighbourhood, province) VALUES
-('Mexico City', 'Centro Histórico', 'Ciudad de Mexico');
+('Mexico City', 'Centro Historico', 'Ciudad de Mexico');
 
 INSERT INTO PlusCodeLocation (plusCode, city, neighbourhood) VALUES
 ('849VQJ76+3W', 'San Francisco', 'Presidio');
@@ -243,7 +243,7 @@ INSERT INTO Vet (vetID, name, address, phone) VALUES
 INSERT INTO Vet (vetID, name, address, phone) VALUES
 (3, 'Dr. Lee', '789 Pet Blvd', '3456789012');
 INSERT INTO Vet (vetID, name, address, phone) VALUES
-(4, 'Dr. Müller', '321 Tierstrasse', '4567890123');
+(4, 'Dr. Muller', '321 Tierstrasse', '4567890123');
 INSERT INTO Vet (vetID, name, address, phone) VALUES
 (5, 'Dr. Romero', '654 Calle Animal', '5678901234');
 
@@ -256,7 +256,7 @@ INSERT INTO Volunteer (name, phone) VALUES
 INSERT INTO Volunteer (name, phone) VALUES
 ('Hans Meier', '6664445566');
 INSERT INTO Volunteer (name, phone) VALUES
-('Lucía Gómez', '5555556677');
+('Lucia Gomez', '5555556677');
 
 INSERT INTO Animal (breed, name, age, sex, plusCode, animalType) VALUES
 ('Labrador', 'Buddy', 4, 'M', '849VQJ76+3W', 'Dog');
@@ -357,7 +357,7 @@ INSERT INTO Community (communityID, plusCode, name, description) VALUES
 INSERT INTO Community (communityID, plusCode, name, description) VALUES
 (4, '9F4MGC65+6X', 'Mitte Animal Watch', 'Berlin stray tracking initiative.');
 INSERT INTO Community (communityID, plusCode, name, description) VALUES
-(5, '76F2CRV5+XW', 'CDMX Street Care', 'Centro Histórico volunteer network.');
+(5, '76F2CRV5+XW', 'CDMX Street Care', 'Centro Historico volunteer network.');
 
 INSERT INTO VolunteerCommunityMapping (volunteerID, communityID) VALUES
 (1, 1);

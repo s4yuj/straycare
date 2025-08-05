@@ -16,29 +16,29 @@
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
     const statusElem = document.getElementById('dbStatus');
-    const circle    = document.getElementById('dbStatusCircle');
-    const loadingGif= document.getElementById('loadingGif');
-  
+    const circle = document.getElementById('dbStatusCircle');
+    const loadingGif = document.getElementById('loadingGif');
+
     try {
-      const response = await fetch('/check-db-connection');
-      loadingGif.style.display = 'none';
-      statusElem.style.display = 'inline';
-  
-      const text = await response.text();
-      statusElem.textContent = text;
-  
-      if (text.trim().toLowerCase() === 'connected') {
-        circle.style.backgroundColor = 'green';
-      } else {
-        circle.style.backgroundColor = 'red';
-      }
+        const response = await fetch('/check-db-connection');
+        loadingGif.style.display = 'none';
+        statusElem.style.display = 'inline';
+
+        const text = await response.text();
+        statusElem.textContent = text;
+
+        if (text.trim().toLowerCase() === 'connected') {
+            circle.style.backgroundColor = 'green';
+        } else {
+            circle.style.backgroundColor = 'red';
+        }
     } catch (err) {
-      loadingGif.style.display = 'none';
-      statusElem.style.display = 'inline';
-      statusElem.textContent = 'connection timed out';
-      circle.style.backgroundColor = 'red';
+        loadingGif.style.display = 'none';
+        statusElem.style.display = 'inline';
+        statusElem.textContent = 'connection timed out';
+        circle.style.backgroundColor = 'red';
     }
-  }
+}
 
 // Send volunteerID, name tuple to server in a POST request to '/attempt-login'
 // server responds with statusCodes:
@@ -46,7 +46,7 @@ async function checkDbConnection() {
 // 401: volunteerID exists, name is incorrect -- "invalid credentials"
 // 302: login successful, redirect to "/home?user={volunteerID}"
 async function attemptLogin(event) {
-    event.preventDefault(); 
+    event.preventDefault();
     console.log('attempting login')
 
     const idValue = document.getElementById('login-id').value;
@@ -67,14 +67,15 @@ async function attemptLogin(event) {
             },
             body: JSON.stringify({
                 id: idValue,
-                name: nameValue})
+                name: nameValue
+            })
         });
 
         if (response.status === 200) {
             const data = await response.json();
             messageElement.textContent = data.message;
             // Redirect to home page with user ID as a query parameter
-            window.location.href = `/home.html`;  
+            window.location.href = `/home.html`;
         } else if (response.status === 401) {
             messageElement.textContent = "Wrong credentials, try again."
         } else if (response.status === 404) {
@@ -87,7 +88,7 @@ async function attemptLogin(event) {
 }
 
 async function showNewLocationForm(event) {
-    event.preventDefault(); 
+    event.preventDefault();
 
     const formContainer = document.getElementById('new-location-container');
     if (!formContainer) {
@@ -95,7 +96,7 @@ async function showNewLocationForm(event) {
         return;
     }
 
-     // Clear previous input values
+    // Clear previous input values
     document.getElementById('location-neighbourhood').value = '';
     document.getElementById('location-city').value = '';
     document.getElementById('location-province').value = '';
@@ -111,7 +112,7 @@ async function showNewLocationForm(event) {
 
 async function populateRegisterLocations() {
     const locationSelect = document.getElementById('register-location');
-    
+
     if (!locationSelect) {
         console.error('register-location element not found');
         return;
@@ -128,6 +129,15 @@ async function populateRegisterLocations() {
         if (response.status === 200) {
             const locations = await response.json();
             if (locations && locations.length > 0) {
+                // Clear previous options before repopulating (fix duplicate locations bug)
+                locationSelect.innerHTML = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                placeholder.textContent = 'Select Location';
+                locationSelect.appendChild(placeholder);
+
                 locations.forEach(location => {
                     const option = document.createElement('option');
                     option.value = location.PLUSCODE;
@@ -186,7 +196,7 @@ async function addNewLocation(event) {
             messageElement.style.color = "green";
             populateRegisterLocations();
         } else if (response.status === 400) {
-            messageElement.textContent = "Loocation does not exist.";
+            messageElement.textContent = "Location does not exist.";
             messageElement.style.display = "block";
         } else {
             messageElement.textContent = "Error adding location, please try again.";
@@ -259,10 +269,10 @@ async function registerNewVolunteer(event) {
 
 
 
- // ---------------------------------------------------------------
+// ---------------------------------------------------------------
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     checkDbConnection();
     populateRegisterLocations();
     document.getElementById('login-button').addEventListener("click", attemptLogin);
@@ -271,15 +281,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('show-register').addEventListener('click', e => {
         e.preventDefault();
-        document.getElementById('login-section').style.display    = 'none';
+        document.getElementById('login-section').style.display = 'none';
         document.getElementById('register-section').style.display = 'block';
-      });
-      
-      document.getElementById('show-login').addEventListener('click', e => {
+    });
+
+    document.getElementById('show-login').addEventListener('click', e => {
         e.preventDefault();
         document.getElementById('register-section').style.display = 'none';
-        document.getElementById('login-section').style.display    = 'block';
-      });
+        document.getElementById('login-section').style.display = 'block';
+    });
 });
 
 // General function to refresh the displayed table data. 
