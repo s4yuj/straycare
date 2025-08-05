@@ -1,82 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-        <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
-         <link rel="stylesheet" href="styles.css">
-    
-        <title>Stray Care</title>
-    </head>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stray Care</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: #f9f7f1;
+        }
+
+        /* Center the form no matter what */
+        .form-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+            /* keep your existing sizing & styling */
+            max-width: 360px;
+            width: 100%;
+            padding: 2rem;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .form-container label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+
+        .form-container input,
+        .form-container select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.6rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .auth-button {
+            display: block;
+            width: 100%;
+            padding: 0.7rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 4px;
+            background: #0069d9;
+            color: #fff;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .toggle-link {
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .toggle-link a {
+            color: #0069d9;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* hide register by default */
+        #register-section {
+            display: none;
+        }
+
+        /* DB‐status in corner */
+        #db-status-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        #dbStatusCircle {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: gray;
+            margin-right: 0.5rem;
+        }
+
+        #loadingGif {
+            width: 16px;
+            height: 16px;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+
 <body>
-<!-- ===================================================================================== -->
-<!-- Display the current status of the database connection. -->
-<p>DB Connection Status:
-  <!-- An in-line placeholder to display connection status. -->
-  <span id="dbStatus"> </span>
-  <!-- A loading GIF, will be hided once get the status. -->
-  <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
-</p>
 
-<br><hr><br> <!-- ========================================================================= -->
-
-<div id="login-section">
-  <h2>Login</h2>
-  <div>
-    <label for="login-name">Name:</label><br>
-    <input type="text" id="login-name"><br><br>
-
-    <label for="login-id">Volunteer ID:</label><br>
-    <input type="text" id="login-id"><br><br>
-
-    <button id="login-button">Login</button>
-  </div>
-  <div id="resultMessage"></div>
-</div>
-
-<div id="register-section">
-  <h2>Register</h2>
-  <div>
-    <label for="register-name">Name:</label><br>
-    <input type="text" id="register-name"><br><br>
-
-    <label for="register-location">Location:</label><br>
-    <select id="register-location">
-      <option value="" disabled selected>Select Location</option>
-      <!-- Options will be populated dynamically -->
-    </select>
-    <button id="add-location-button">Add New</button><br><br>
-    <div id="new-location-container" style="display: none;">
-      <label for="location-neighbourhood">Neighbourhood:</label>
-      <input type="text" id="location-neighbourhood"><br>
-
-      <label for="location-city">City:</label>
-      <input type="text" id="location-city"><br>
-
-      <label for="location-province">Province:</label>
-      <input type="text" id="location-province"><br>
-
-      <label for="location-country">Country:</label>
-      <input type="text" id="location-country"><br>
-
-      <button id="save-location-button">Save Location</button>
-      <button id="cancel-location-button">Cancel</button>
-      <br>
-
+    <!-- Database status -->
+    <div id="db-status-container">
+        <div id="dbStatusCircle"></div>
+        <span>Database Connection:</span>
+        <span id="dbStatus" style="margin: 0 0.3rem;"></span>
+        <img id="loadingGif" src="loading_100px.gif" alt="Loading...">
     </div>
-    <div id="location-message" style="color: red; display: none;"></div>
-    <br>
 
-    <label for="register-phone">Phone:</label><br>
-    <input type="tel" id="register-phone"><br><br>
+    <!-- LOGIN -->
+    <div id="login-section" class="form-container">
+        <h2>Login</h2>
+        <label for="login-name">Name:</label>
+        <input type="text" id="login-name">
 
-    <button id="register-button">Register</button>
-  </div>
-</div>
+        <label for="login-id">Volunteer ID:</label>
+        <input type="text" id="login-id">
 
-<script src="login_scripts.js"></script>
+        <button id="login-button" class="auth-button">Login</button>
+        <div id="resultMessage" style="text-align:center;color:red;margin-bottom:1rem;"></div>
 
+        <div class="toggle-link">
+            Not a Volunteer? <a id="show-register">Register Here</a>
+        </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-section" class="form-container">
+        <h2>Register</h2>
+        <label for="register-name">Name:</label>
+        <input type="text" id="register-name">
+
+        <label for="register-location">Location:</label>
+        <select id="register-location">
+            <option value="" disabled selected>Select Location</option>
+        </select>
+        <button id="add-location-button" class="auth-button" style="background:#28a745;">Add New Location</button>
+
+        <div id="new-location-container" style="display:none; margin-bottom:1rem;">
+            <label for="location-neighbourhood">Neighbourhood:</label>
+            <input type="text" id="location-neighbourhood">
+            <label for="location-city">City:</label>
+            <input type="text" id="location-city">
+            <label for="location-province">Province:</label>
+            <input type="text" id="location-province">
+            <label for="location-country">Country:</label>
+            <input type="text" id="location-country">
+            <button id="save-location-button" class="auth-button" style="background:#0069d9;">Save</button>
+            <button id="cancel-location-button" class="auth-button" style="background:#6c757d;">Cancel</button>
+        </div>
+        <div id="location-message" style="color:red;text-align:center;margin-bottom:1rem;"></div>
+
+        <label for="register-phone">Phone:</label>
+        <input type="tel" id="register-phone">
+
+        <button id="register-button" class="auth-button">Register</button>
+
+        <div class="toggle-link">
+            Already a Volunteer? <a id="show-login">Login Here</a>
+        </div>
+    </div>
+
+    <script src="login_scripts.js"></script>
 </body>
+
 </html>

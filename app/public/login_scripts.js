@@ -16,25 +16,29 @@
 // This function checks the database connection and updates its status on the frontend.
 async function checkDbConnection() {
     const statusElem = document.getElementById('dbStatus');
-    const loadingGifElem = document.getElementById('loadingGif');
-
-    const response = await fetch('/check-db-connection', {
-        method: "GET"
-    });
-
-    // Hide the loading GIF once the response is received.
-    loadingGifElem.style.display = 'none';
-    // Display the statusElem's text in the placeholder.
-    statusElem.style.display = 'inline';
-
-    response.text()
-    .then((text) => {
-        statusElem.textContent = text;
-    })
-    .catch((error) => {
-        statusElem.textContent = 'connection timed out';  // Adjust error handling if required.
-    });
-}
+    const circle    = document.getElementById('dbStatusCircle');
+    const loadingGif= document.getElementById('loadingGif');
+  
+    try {
+      const response = await fetch('/check-db-connection');
+      loadingGif.style.display = 'none';
+      statusElem.style.display = 'inline';
+  
+      const text = await response.text();
+      statusElem.textContent = text;
+  
+      if (text.trim().toLowerCase() === 'connected') {
+        circle.style.backgroundColor = 'green';
+      } else {
+        circle.style.backgroundColor = 'red';
+      }
+    } catch (err) {
+      loadingGif.style.display = 'none';
+      statusElem.style.display = 'inline';
+      statusElem.textContent = 'connection timed out';
+      circle.style.backgroundColor = 'red';
+    }
+  }
 
 // Send volunteerID, name tuple to server in a POST request to '/attempt-login'
 // server responds with statusCodes:
@@ -264,6 +268,18 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('login-button').addEventListener("click", attemptLogin);
     document.getElementById('add-location-button').addEventListener("click", showNewLocationForm);
     document.getElementById('register-button').addEventListener("click", registerNewVolunteer);
+
+    document.getElementById('show-register').addEventListener('click', e => {
+        e.preventDefault();
+        document.getElementById('login-section').style.display    = 'none';
+        document.getElementById('register-section').style.display = 'block';
+      });
+      
+      document.getElementById('show-login').addEventListener('click', e => {
+        e.preventDefault();
+        document.getElementById('register-section').style.display = 'none';
+        document.getElementById('login-section').style.display    = 'block';
+      });
 });
 
 // General function to refresh the displayed table data. 

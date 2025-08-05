@@ -212,7 +212,7 @@ INSERT INTO PlusCodeLocation (plusCode, city, neighbourhood) VALUES
 INSERT INTO PlusCodeLocation (plusCode, city, neighbourhood) VALUES
 ('9F4MGC65+6X', 'Berlin', 'Mitte');
 INSERT INTO PlusCodeLocation (plusCode, city, neighbourhood) VALUES
-('76F2CRV5+XW', 'Mexico City', 'Centro Histórico');
+('76F2CRV5+XW', 'Mexico City', 'Centro Historico');
 
 INSERT INTO VaccineDosage (vaccineID, dosage) VALUES
 (1, 5);
@@ -380,3 +380,5 @@ INSERT INTO VolunteerLocationMapping (volunteerID, plusCode) VALUES
 (4, '9F4MGC65+6X');
 INSERT INTO VolunteerLocationMapping (volunteerID, plusCode) VALUES
 (5, '76F2CRV5+XW');
+
+COMMIT;
