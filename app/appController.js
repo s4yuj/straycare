@@ -117,24 +117,6 @@ router.post('/attempt-login', async (req, res) => {
     });
   });
 
-  router.get('/communities', async (req, res) => {
-    const volunteerID = req.query.user;
-
-    if (!volunteerID) {
-        return res.status(400).json({ message: 'Volunteer ID is required' });
-    }
-
-    console.log(`Fetching communities for volunteer ID: ${parseInt(volunteerID)}`);
-
-    const communities = await appService.fetchCommunitiesForVolunteer(volunteerID);
-    if (!communities) {
-        return res.status(404).json({ message: 'No communities found for this volunteer' });
-    }
-
-    res.json(communities);
-  });
-
-
   router.get('/animals', async (req, res) => {
     const volunteerID = req.query.user;
 
@@ -354,14 +336,67 @@ router.post('/animal/:id/add-vaccine', async (req, res) => {
 
     try {
         const communities = await appService.fetchCommunitiesForVolunteer(volunteerID);
-        if (!communities || communities.length === 0) {
-            return res.status(404).json({ message: 'No communities found' });
-        }
-
         res.json(communities);
     } catch (error) {
         console.error('Error fetching communities:', error);
         res.status(500).json({ message: 'Server error' });
+    }
+});
+
+router.post('/logout', (req, res) => {
+    const cookie = require('cookie');
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { logout } = require('./sessionCache');
+
+    if (volunteerID) logout(volunteerID);
+
+    res.setHeader('Set-Cookie', cookie.serialize('volunteerID', '', {
+        httpOnly: true,
+        path: '/',
+        sameSite: 'Strict',
+        maxAge: 0
+    }));
+
+    res.redirect('/login.html');
+});
+
+
+router.post('/join-community', async (req, res) => {
+    const { communityID } = req.body;
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { isLoggedIn } = require('./sessionCache');
+
+    if (!volunteerID || !isLoggedIn(volunteerID)) {
+        return res.status(401).json({ message: 'Not logged in' });
+    }
+
+    try {
+        await appService.joinCommunity(volunteerID, communityID);
+        return res.status(200).json({ message: 'Joined community' });
+    } catch (err) {
+        console.error('Join failed:', err);
+        return res.status(500).json({ message: 'Error joining community' });
+    }
+});
+
+router.post('/leave-community', async (req, res) => {
+    const { communityID } = req.body;
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { isLoggedIn } = require('./sessionCache');
+
+    if (!volunteerID || !isLoggedIn(volunteerID)) {
+        return res.status(401).json({ message: 'Not logged in' });
+    }
+
+    try {
+        await appService.leaveCommunity(volunteerID, communityID);
+        return res.status(200).json({ message: 'Left community' });
+    } catch (err) {
+        console.error('Leave failed:', err);
+        return res.status(500).json({ message: 'Error leaving community' });
     }
 });
 

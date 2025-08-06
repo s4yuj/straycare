@@ -163,7 +163,7 @@ async function addNewVolunteer(userData) {
             }
 
             const insertCommunityRes = await connection.execute(
-                `INSERT INTO CommunityVolunteerMapping (communityID, volunteerID) 
+                `INSERT INTO VolunteerCommunityMapping (communityID, volunteerID) 
                 VALUES (:communityID, :volunteerID)`,
                 [communityID, newVolunteerID],
                 { autoCommit: false }
@@ -186,48 +186,6 @@ async function addNewVolunteer(userData) {
     }).catch(() => {
         console.error('Error adding new volunteer');
         return -1; 
-    });
-}
-
-
-// fetches all communities for a given volunteerID. 
-// returns list of communities. each community has the following fields:
-// communityID, name, location, MEMBERS_COUNT, description
-
-// optionally later some stats about the community or volunteers in the community can be addded
-async function fetchCommunitiesForVolunteer(volunteerID) {
-    // Add validation for volunteerID
-    if (!volunteerID) {
-        console.error('fetchCommunitiesForVolunteer called with null/undefined volunteerID');
-        return [];
-    }
-    
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT c.communityID, c.name, c.description, c.plusCode, l.city, l.neighbourhood,
-                    (SELECT COUNT(*) FROM VolunteerCommunityMapping vcm2 
-                     WHERE vcm2.communityID = c.communityID) AS membersCount
-            FROM Community c
-            JOIN VolunteerCommunityMapping vcm ON c.communityID = vcm.communityID
-            JOIN plusCodeLocation l ON c.plusCode = l.plusCode
-            WHERE vcm.volunteerID = :volunteerID`,
-            [parseInt(volunteerID)],
-            { outFormat: oracledb.OUT_FORMAT_OBJECT }
-        );
-
-        if (result.rows.length === 0) {
-            return [];
-        }
-
-        // Process the results in a single pass
-        return result.rows.map(community => ({
-            ...community,
-            MEMBERSCOUNT: community.MEMBERSCOUNT,
-            LOCATION: `${community.NEIGHBOURHOOD}, ${community.CITY}`
-        }));
-    }).catch((error) => {
-        console.error('Error fetching communities for volunteer:', error);
-        return [];
     });
 }
 
@@ -714,39 +672,6 @@ async function addNewLocation(locationData) {
         console.error('Error adding new location:', error);
         return false; 
     }
-
-    async function logFeedingEvent(volunteerID, animalID, notes) {
-        return await withOracleDB(async (conn) => {
-            const date = new Date();
-    
-            // Generate new eventID
-            const result = await conn.execute(
-                `SELECT NVL(MAX(eventID), 0) + 1 AS NEWID FROM FeedingEvent`,
-                [],
-                { outFormat: oracledb.OUT_FORMAT_OBJECT }
-            );
-    
-            const eventID = result.rows[0].NEWID;
-    
-            // Insert into FeedingEvent
-            await conn.execute(
-                `INSERT INTO FeedingEvent (eventID, volunteerID, notes, eventDate)
-                 VALUES (:eid, :vid, :notes, SYSDATE)`,
-                [eventID, volunteerID, notes],
-                { autoCommit: false }
-            );
-    
-            // Insert into AnimalFedBy
-            await conn.execute(
-                `INSERT INTO AnimalFedBy (eventID, animalID)
-                 VALUES (:eid, :aid)`,
-                [eventID, animalID],
-                { autoCommit: false }
-            );
-    
-            await conn.commit();
-        });
-    }    
 }
 
 async function logFeedingEvent(volunteerID, animalID, notes) {
@@ -784,15 +709,61 @@ async function logFeedingEvent(volunteerID, animalID, notes) {
 async function fetchCommunitiesForVolunteer(volunteerID) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT DISTINCT c.communityID, c.name, c.description
+            `SELECT c.communityID, c.name, c.description,
+                    (SELECT COUNT(*) 
+                     FROM VolunteerCommunityMapping 
+                     WHERE communityID = c.communityID) AS membersCount,
+                     
+                    CASE 
+                        WHEN EXISTS (
+                            SELECT 1 FROM VolunteerCommunityMapping 
+                            WHERE communityID = c.communityID AND volunteerID = :volID
+                        ) THEN 1
+                        ELSE 0
+                    END AS isMember,
+
+                    (SELECT COUNT(*) 
+                     FROM VolunteerCommunityMapping vcm
+                     JOIN FeedingEvent fe ON fe.volunteerID = vcm.volunteerID
+                     WHERE vcm.communityID = c.communityID) AS activity
+
              FROM Community c
              JOIN VolunteerLocationMapping vlm ON c.plusCode = vlm.plusCode
-             WHERE vlm.volunteerID = :volunteerID`,
-            [parseInt(volunteerID)],
+             WHERE vlm.volunteerID = :volID`,
+            { volID: parseInt(volunteerID) },
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
-        return result.rows;
+        return result.rows.map(row => ({
+            COMMUNITYID: row.COMMUNITYID,
+            NAME: row.NAME ?? 'Unnamed',
+            DESCRIPTION: row.DESCRIPTION ?? '',
+            MEMBERSCOUNT: row.MEMBERSCOUNT,
+            ISMEMBER: row.ISMEMBER === 1,
+            ACTIVITY: row.ACTIVITY
+        }));
+    });
+}
+
+async function joinCommunity(volunteerID, communityID) {
+    return await withOracleDB(async (conn) => {
+        await conn.execute(
+            `INSERT INTO VolunteerCommunityMapping (volunteerID, communityID)
+             VALUES (:vid, :cid)`,
+            [volunteerID, communityID],
+            { autoCommit: true }
+        );
+    });
+}
+
+async function leaveCommunity(volunteerID, communityID) {
+    return await withOracleDB(async (conn) => {
+        await conn.execute(
+            `DELETE FROM VolunteerCommunityMapping
+             WHERE volunteerID = :vid AND communityID = :cid`,
+            [volunteerID, communityID],
+            { autoCommit: true }
+        );
     });
 }
 
@@ -816,5 +787,6 @@ module.exports = {
     logVaccination,
     logFeedingEvent, 
     fetchCommunitiesForVolunteer,
-    fetchCommunitiesForVolunteer
+    joinCommunity,
+    leaveCommunity
 };

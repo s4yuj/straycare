@@ -1,154 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <title>StrayCare | Home</title>
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <title>StrayCare | Home</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
+    <div class="main-content-glass">
+        <h1>Welcome to StrayCare</h1>
+        <h2 id="volunteer-info">Loading volunteer info...</h2>
 
-  <h1>Welcome to StrayCare</h1>
-  <h2 id="volunteer-info">Loading volunteer info...</h2>
+        <hr><br>
 
-  <hr><br>
+        <!-- === ANIMAL MANAGEMENT === -->
+        <section>
+            <h2>Animals near you</h2>
+            <table id="animals-table">
+                <thead>
+                    <tr>
+                        <th>Animal</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Last Fed</th>
+                    </tr>
+                </thead>
+                <tbody id='animals-table-body'>
+                    <tr>
+                        <td>Loading...</td>
+                        <td>Loading...</td>
+                        <td>Loading...</td>
+                        <td>Loading...</td>
+                    </tr>
+                </tbody>
+            </table><br>
+            <button id="add-animal-btn" style="display: inline-block;">Add New Animal</button>
+            <div id="add-animal-form" style="display: none;">
+                <fieldset style="display: inline-block; padding: 1rem; border: 1px solid #ccc; margin-top: 1rem;">
+                    <legend>Animal Information:</legend>
+                    <label style="display: inline-flex; align-items: center; font-size: 2rem;">
+                        <input type="radio" name="animal-type" value="Cat">
+                        🐱
+                    </label>
+                    <br>
+                    <label style="display: inline-flex; align-items: center; font-size: 2rem;">
+                        <input type="radio" name="animal-type" value="Dog">
+                        🐶
+                    </label>
+                    <br>
+                    <label for="animal-name">Name:</label>
+                    <input type="text" id="animal-name"><br>
 
-  <!-- === ANIMAL MANAGEMENT === -->
-  <section>
-    <h2>Animals near you</h2>
-    <table id="animals-table">
-      <thead>
-        <tr>
-          <th>Animal</th>
-          <th>Name</th>
-          <th>Location</th>
-          <th>Last Fed</th>
-        </tr>
-      </thead>
-      <tbody id='animals-table-body'>
-        <tr>
-          <td>Loading...</td>
-          <td>Loading...</td>
-          <td>Loading...</td>
-          <td>Loading...</td>
-        </tr>
-      </tbody>
-    </table><br>
-    <button id="add-animal-btn" style="display: inline-block;">Add New Animal</button>
-    <div id="add-animal-form" style="display: none;">
-      <fieldset style="display: inline-block; padding: 1rem; border: 1px solid #ccc; margin-top: 1rem;">
-        <legend>Animal Information:</legend>
-        <label style="display: inline-flex; align-items: center; font-size: 2rem;">
-          <input type="radio" name="animal-type" value="Cat">
-          🐱
-        </label>
+                    <!-- needs to be populated with the user's locations-->
+                    <label for="animal-location">Location:</label>
+                    <select id="animal-location">
+                        <option value="" disabled selected>Select location</option>
+                    </select><br>
+
+                    <label for="animal-breed">Breed:</label>
+                    <input type="text" id="animal-breed"><br>
+
+                    <label for="animal-sex">Sex:</label>
+                    <select id="animal-sex">
+                        <option value="" disabled selected>Select sex</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                    </select><br>
+
+                    <label for="animal-age">Age:</label>
+                    <input type="number" id="animal-age"><br>
+
+                    <button id="submit-animal-btn">Submit</button>
+                    <button id="cancel-animal-btn">Cancel</button>
+                </fieldset>
+            </div>
+            <div id="add-animal-message" style="display: none;"></div>
+        </section>
+
         <br>
-        <label style="display: inline-flex; align-items: center; font-size: 2rem;">
-          <input type="radio" name="animal-type" value="Dog">
-          🐶
-        </label>
+        <hr><br>
+        <section>
+            <h2>Communities near you</h2>
+            <div class="sort-dropdown-container">
+                <label for="sort-select"><strong>Sort by:</strong></label>
+                <select id="sort-select" class="styled-select">
+                  <option value="activity">Activity</option>
+                  <option value="members">Members</option>
+                </select>
+            </div>
+
+            <table id="community-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Members</th>
+                        <th>Activity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="community-table-body">
+                    <tr>
+                        <td colspan="2">Loading...</td>
+                    </tr>
+                </tbody>
+            </table><br>
+
+            <button id="start-community-btn">Create A Community</button>
+        </section>
+
         <br>
-        <label for="animal-name">Name:</label>
-        <input type="text" id="animal-name"><br>
+        <hr><br>
 
-        <!-- needs to be populated with the user's locations-->
-        <label for="animal-location">Location:</label>
-        <select id="animal-location">
-          <option value="" disabled selected>Select location</option>
-        </select><br>
+        <button id="logout-btn" style="background-color: crimson;">Log Out</button>
 
-        <label for="animal-breed">Breed:</label>
-        <input type="text" id="animal-breed"><br>
-
-        <label for="animal-sex">Sex:</label>
-        <select id="animal-sex">
-          <option value="" disabled selected>Select sex</option>
-          <option value="M">Male</option>
-          <option value="F">Female</option>
-        </select><br>
-
-        <label for="animal-age">Age:</label>
-        <input type="number" id="animal-age"><br>
-
-        <button id="submit-animal-btn">Submit</button>
-        <button id="cancel-animal-btn">Cancel</button>
-      </fieldset>
+        <script src="home_scripts.js"></script>
     </div>
-    <div id="add-animal-message" style="display: none;"></div>
-  </section>
-
-  <br><hr><br>
-  <section>
-    <h2>Communities near you</h2>
-  
-    <table id="community-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody id="community-table-body">
-        <tr><td colspan="2">Loading...</td></tr>
-      </tbody>
-    </table><br>
-  
-    <button id="start-community-btn">Create A Community</button>
-  </section>
-
-  <br><hr><br>
-
-  <button id="logout-btn" style="background-color: crimson;">Log Out</button>
-
-  <script src="home_scripts.js"></script>
-
 </body>
-</html>
-<!-- 
-    <div id="community-options" style="display: none;">
-      <button id="join-community-btn">Join Community</button>
-      <button id="create-community-btn">Create Community</button><br><br>
-    </div>
-    <div id="create-community-form" style="display: none;">
-      <label for="community-name">Community Name:</label>
-      <input type="text" id="community-name">
-      <label for="community-name">Community Name:</label>
-      <input type="text" id="community-name">
-      <label for="community-description">Community Description:</label>
-      <input type="text" id="community-description">
 
-      <button id="submit-community-btn">Submit</button><br><br>
-    <div id="join-community-options" style="display: none;">
-      <table id="community-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Location</th>
-          <th>Members</th> 
-        </tr>
-      </thead>
-      <tbody id='community-table-body'>
-        <tr>
-          <td>Loading...</td>
-          <td>Loading...</td>
-          <td>Loading...</td>
-        </tr>
-      </tbody>
-    </table><br>
-    </div>
-    <div id="current-community-info" style="display: none;">
-      <table id="members-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Last Activity</th> 
-        </tr>
-      </thead>
-      <tbody id='members-table-body'>
-        <tr>
-          <td>Loading...</td>
-          <td>Loading...</td>
-        </tr>
-      </tbody>
-    </table><br>
-    <button id="leave-community-btn">Leave Community</button>
-    </div> -->
+</html>
