@@ -178,15 +178,84 @@ async function showAddAnimalForm() {
     }
 }
 
+async function showCommunityTable(communities) {
+    const tableBody = document.getElementById('community-table-body');
+    tableBody.innerHTML = ''; // Clear existing rows
+
+    if (communities.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="3">No communities found</td></tr>';
+        return;
+    }
+
+    communities.forEach(community => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${community.NAME}</td>
+            <td>${community.LOCATION}</td>
+            <td>${community.MEMBERSCOUNT}</td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+// makes a get request to /communities/user={volunteerID} to get all communities
+// that the user is a part of
+async function fetchCommunitiesForUser(volunteerID) {
+    if (!volunteerID) {
+        console.error('No volunteer ID provided to fetchCommunitiesForUser');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/communities?user=${volunteerID}`);
+
+        if (!response.ok) {
+            console.error('Failed to fetch communities:', response.statusText);
+            return;
+        }
+
+        const communities = await response.json();
+        showCommunityTable(communities);
+    } catch (error) {
+        console.error('Error fetching communities:', error);
+    }
+}
 
 
 document.addEventListener('DOMContentLoaded', async function() {
     const volunteerID = await checkLoginAndUpdateUserInfo();
-    if (volunteerID) {  // Only fetch animals if we got a valid ID
+    if (volunteerID) {  // Only fetch data if we got a valid ID
         fetchAnimalsForUser(volunteerID);
+        fetchCommunitiesForUser(volunteerID);
     }
     document.getElementById('add-animal-btn').addEventListener('click', showAddAnimalForm);
-
-    updateCommunityTable();
 });
 
+async function fetchCommunitiesForUser(volunteerID) {
+    try {
+        const response = await fetch(`/communities?user=${volunteerID}`);
+        const tableBody = document.getElementById('community-table-body');
+
+        if (!response.ok) {
+            tableBody.innerHTML = '<tr><td colspan="2">Failed to load communities.</td></tr>';
+            return;
+        }
+
+        const communities = await response.json();
+        if (communities.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="2">No communities found near you.</td></tr>';
+            return;
+        }
+
+        tableBody.innerHTML = communities.map(c => `
+            <tr>
+                <td><a href="/community.html?id=${c.COMMUNITYID}">${c.NAME}</a></td>
+                <td>${c.DESCRIPTION || '—'}</td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error fetching communities:', error);
+        const tableBody = document.getElementById('community-table-body');
+        tableBody.innerHTML = '<tr><td colspan="2">Error loading communities.</td></tr>';
+    }
+}

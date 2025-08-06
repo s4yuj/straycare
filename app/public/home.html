@@ -77,33 +77,38 @@
   </section>
 
   <br><hr><br>
-
-  <!-- === FEEDING EVENTS === -->
-  <!-- <section>
-    <h2>Feeding Events</h2>
-    <button id="log-feeding-btn">Log New Feeding</button>
-    <button id="view-feed-history-btn">View Feeding History</button>
-  </section>
-
-  <br><hr><br> -->
-
-  <!-- === VACCINATION TRACKING === -->
-  <!-- <section>
-    <h2>Vaccination Records</h2>
-    <button id="record-vaccination-btn">Record Vaccination</button>
-    <button id="view-vaccine-history-btn">View Vaccine History</button>
-  </section>
-
-  <br><hr><br> -->
-
-  <!-- === COMMUNITY & LOCATION === -->
   <section>
-    <h2>Community</h2>
-    <div id="community-options">
+    <h2>Communities near you</h2>
+  
+    <table id="community-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody id="community-table-body">
+        <tr><td colspan="2">Loading...</td></tr>
+      </tbody>
+    </table><br>
+  
+    <button id="start-community-btn">Create A Community</button>
+  </section>
+
+  <br><hr><br>
+
+  <button id="logout-btn" style="background-color: crimson;">Log Out</button>
+
+  <script src="home_scripts.js"></script>
+
+</body>
+</html>
+<!-- 
+    <div id="community-options" style="display: none;">
       <button id="join-community-btn">Join Community</button>
       <button id="create-community-btn">Create Community</button><br><br>
     </div>
-    <div id="create-community-form">
+    <div id="create-community-form" style="display: none;">
       <label for="community-name">Community Name:</label>
       <input type="text" id="community-name">
       <label for="community-name">Community Name:</label>
@@ -112,13 +117,13 @@
       <input type="text" id="community-description">
 
       <button id="submit-community-btn">Submit</button><br><br>
-    <div id="join-community-options">
+    <div id="join-community-options" style="display: none;">
       <table id="community-table">
       <thead>
         <tr>
           <th>Name</th>
           <th>Location</th>
-          <th>Members</th> <!--number of members -->
+          <th>Members</th> 
         </tr>
       </thead>
       <tbody id='community-table-body'>
@@ -130,12 +135,12 @@
       </tbody>
     </table><br>
     </div>
-    <div id="current-community-info">
+    <div id="current-community-info" style="display: none;">
       <table id="members-table">
       <thead>
         <tr>
           <th>Name</th>
-          <th>Last Activity</th> <!--number of members -->
+          <th>Last Activity</th> 
         </tr>
       </thead>
       <tbody id='members-table-body'>
@@ -146,24 +151,4 @@
       </tbody>
     </table><br>
     <button id="leave-community-btn">Leave Community</button>
-    </div>
-  </section>
-
-  <br><hr><br>
-
-  <!-- === ADMIN / OVERVIEW ===
-  <section>
-    <h2>Global Reports & Search</h2>
-    <button id="search-animal-btn">Search for Animals</button>
-    <button id="search-volunteers-btn">Search for Volunteers</button>
-    <button id="view-all-events-btn">All Feeding & Vaccination Events</button>
-  </section>
-
-  <br><hr><br> -->
-
-  <button id="logout-btn" style="background-color: crimson;">Log Out</button>
-
-  <script src="home_scripts.js"></script>
-
-</body>
-</html>
+    </div> -->
