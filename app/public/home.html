@@ -99,53 +99,23 @@
   <!-- === COMMUNITY & LOCATION === -->
   <section>
     <h2>Community</h2>
-    <div id="community-options">
-      <button id="join-community-btn">Join Community</button>
-      <button id="create-community-btn">Create Community</button><br><br>
-    </div>
-    <div id="create-community-form">
-      <label for="community-name">Community Name:</label>
-      <input type="text" id="community-name">
-      <label for="community-name">Community Name:</label>
-      <input type="text" id="community-name">
-      <label for="community-description">Community Description:</label>
-      <input type="text" id="community-description">
-
-      <button id="submit-community-btn">Submit</button><br><br>
-    <div id="join-community-options">
-      <table id="community-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Location</th>
-          <th>Members</th> <!--number of members -->
-        </tr>
-      </thead>
-      <tbody id='community-table-body'>
-        <tr>
-          <td>Loading...</td>
-          <td>Loading...</td>
-          <td>Loading...</td>
-        </tr>
-      </tbody>
-    </table><br>
-    </div>
-    <div id="current-community-info">
-      <table id="members-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Last Activity</th> <!--number of members -->
-        </tr>
-      </thead>
-      <tbody id='members-table-body'>
-        <tr>
-          <td>Loading...</td>
-          <td>Loading...</td>
-        </tr>
-      </tbody>
-    </table><br>
-    <button id="leave-community-btn">Leave Community</button>
+    <div id='community-table'>
+      <table>
+        <thead>
+          <tr>
+            <th>Community Name</th>
+            <th>Location</th>
+            <th>Members</th>
+          </tr>
+        </thead>
+        <tbody id='community-table-body'>
+          <tr>
+            <td>Loading...</td>
+            <td>Loading...</td>
+            <td>Loading...</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -167,3 +137,52 @@
 
 </body>
 </html>
+<!-- 
+    <div id="community-options" style="display: none;">
+      <button id="join-community-btn">Join Community</button>
+      <button id="create-community-btn">Create Community</button><br><br>
+    </div>
+    <div id="create-community-form" style="display: none;">
+      <label for="community-name">Community Name:</label>
+      <input type="text" id="community-name">
+      <label for="community-name">Community Name:</label>
+      <input type="text" id="community-name">
+      <label for="community-description">Community Description:</label>
+      <input type="text" id="community-description">
+
+      <button id="submit-community-btn">Submit</button><br><br>
+    <div id="join-community-options" style="display: none;">
+      <table id="community-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Location</th>
+          <th>Members</th> 
+        </tr>
+      </thead>
+      <tbody id='community-table-body'>
+        <tr>
+          <td>Loading...</td>
+          <td>Loading...</td>
+          <td>Loading...</td>
+        </tr>
+      </tbody>
+    </table><br>
+    </div>
+    <div id="current-community-info" style="display: none;">
+      <table id="members-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Last Activity</th> 
+        </tr>
+      </thead>
+      <tbody id='members-table-body'>
+        <tr>
+          <td>Loading...</td>
+          <td>Loading...</td>
+        </tr>
+      </tbody>
+    </table><br>
+    <button id="leave-community-btn">Leave Community</button>
+    </div> -->
