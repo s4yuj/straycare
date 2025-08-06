@@ -59,7 +59,7 @@ CREATE TABLE Vaccine (
 );
 
 CREATE TABLE Community (
-    communityID INTEGER PRIMARY KEY,
+    communityID INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     plusCode VARCHAR2(15) NOT NULL,
     name VARCHAR2(50) NOT NULL,
     description VARCHAR2(500),

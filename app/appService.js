@@ -11,7 +11,7 @@ const dbConfig = {
     password: envVariables.ORACLE_PASS,
     connectString: `${envVariables.ORACLE_HOST}:${envVariables.ORACLE_PORT}/${envVariables.ORACLE_DBNAME}`,
     poolMin: 1,
-    poolMax: 3,
+    poolMax: 7,
     poolIncrement: 1,
     poolTimeout: 60
 }; 
@@ -84,9 +84,7 @@ async function fetchVolunteer(volunteerID) {
         const result = await connection.execute(
             `SELECT * FROM Volunteer WHERE volunteerID = :volunteerID`,
             [parseInt(volunteerID)],  // Ensure the ID is an integer
-            {   autoCommit: true, 
-                outFormat: oracledb.OUT_FORMAT_OBJECT 
-            } // Ensures the result is returned as an object
+            { outFormat: oracledb.OUT_FORMAT_OBJECT } // Ensures the result is returned as an object
         );
 
         return result.rows.length > 0 ? result.rows[0]: null;
@@ -99,41 +97,137 @@ async function addNewVolunteer(userData) {
     const { name, phone, plusCode} = userData;
 
     return await withOracleDB(async (connection) => {
-        // Use RETURNING clause to get the generated volunteerID
-        const insertVolunteerRes = await connection.execute(
-            `INSERT INTO Volunteer (name, phone) VALUES (:name, :phone) RETURNING volunteerID INTO :volunteerID`,
-            {
-                name: name,
-                phone: phone,
-                volunteerID: { type: oracledb.NUMBER, dir: oracledb.BIND_OUT }
-            },
-            { autoCommit: true }
-        );
+        try {
+            const insertVolunteerRes = await connection.execute(
+                `INSERT INTO Volunteer (name, phone) VALUES (:name, :phone) RETURNING volunteerID INTO :volunteerID`,
+                {
+                    name: name,
+                    phone: phone,
+                    volunteerID: { type: oracledb.NUMBER, dir: oracledb.BIND_OUT }
+                },
+                { autoCommit: false }
+            );
 
-        if (insertVolunteerRes.rowsAffected === 0) {
-            console.error('Failed to insert volunteer');
-            return -1; 
+            if (insertVolunteerRes.rowsAffected === 0) {
+                console.error('Failed to insert volunteer');
+                await connection.rollback();
+                return -1; 
+            }
+
+            const newVolunteerID = insertVolunteerRes.outBinds.volunteerID[0];
+
+            const insertMappingRes = await connection.execute(
+                `INSERT INTO VolunteerLocationMapping (volunteerID, plusCode) 
+                VALUES (:volunteerID, :plusCode)`,
+                [newVolunteerID, plusCode],
+                { autoCommit: false }
+            );
+
+            if (insertMappingRes.rowsAffected === 0) {
+                console.error('Failed to insert volunteer location mapping');
+                await connection.rollback();
+                return -1; 
+            }
+
+            // if a community exists where user plusCode is community pluscode, add volunteer to that community
+            // otherwise, create a new community with null name and description and add volunteer to that community
+            const communityCheck = await connection.execute(
+                `SELECT communityID FROM Community WHERE plusCode = :plusCode`,
+                [plusCode],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+
+            let communityID = null;
+
+            if (communityCheck.rows.length > 0) {
+                communityID = communityCheck.rows[0].COMMUNITYID;
+            } else {
+                // Create a new community with null name and description
+                const insertCommunityRes = await connection.execute(
+                    `INSERT INTO Community (name, description, plusCode) 
+                    VALUES (NULL, NULL, :plusCode) RETURNING communityID INTO :communityID`,
+                    {
+                        plusCode: plusCode,
+                        communityID: { type: oracledb.NUMBER, dir: oracledb.BIND_OUT }
+                    },
+                    { autoCommit: false }
+                );
+
+                if (insertCommunityRes.rowsAffected === 0) {
+                    console.error('Failed to create new community');
+                    await connection.rollback();
+                    return -1; 
+                }
+
+                communityID = insertCommunityRes.outBinds.communityID[0];
+            }
+
+            const insertCommunityRes = await connection.execute(
+                `INSERT INTO CommunityVolunteerMapping (communityID, volunteerID) 
+                VALUES (:communityID, :volunteerID)`,
+                [communityID, newVolunteerID],
+                { autoCommit: false }
+            );
+
+            if (insertCommunityRes.rowsAffected === 0) {
+                console.error('Failed to insert volunteer into community');
+                await connection.rollback();
+                return -1; 
+            }
+
+            await connection.commit();
+            console.log(`New volunteer added: ${name} with ID: ${newVolunteerID}`);
+            console.log(`Volunteer added to community with ID: ${communityID}`);
+            return newVolunteerID;
+        } catch (error) {
+            await connection.rollback();
+            throw error;
         }
-
-        const newVolunteerID = insertVolunteerRes.outBinds.volunteerID[0];
-
-        const insertMappingRes = await connection.execute(
-            `INSERT INTO VolunteerLocationMapping (volunteerID, plusCode) 
-            VALUES (:volunteerID, :plusCode)`,
-            [newVolunteerID, plusCode],
-            { autoCommit: true }
-        );
-
-        if (insertMappingRes.rowsAffected === 0) {
-            console.error('Failed to insert volunteer location mapping');
-            return -1; 
-        }
-
-        console.log(`New volunteer added: ${name} with ID: ${newVolunteerID}`);
-        return newVolunteerID;
     }).catch(() => {
         console.error('Error adding new volunteer');
         return -1; 
+    });
+}
+
+
+// fetches all communities for a given volunteerID. 
+// returns list of communities. each community has the following fields:
+// communityID, name, location, MEMBERS_COUNT, description
+
+// optionally later some stats about the community or volunteers in the community can be addded
+async function fetchCommunitiesForVolunteer(volunteerID) {
+    // Add validation for volunteerID
+    if (!volunteerID) {
+        console.error('fetchCommunitiesForVolunteer called with null/undefined volunteerID');
+        return [];
+    }
+    
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT c.communityID, c.name, c.description, c.plusCode, l.city, l.neighbourhood,
+                    (SELECT COUNT(*) FROM VolunteerCommunityMapping vcm2 
+                     WHERE vcm2.communityID = c.communityID) AS membersCount
+            FROM Community c
+            JOIN VolunteerCommunityMapping vcm ON c.communityID = vcm.communityID
+            JOIN plusCodeLocation l ON c.plusCode = l.plusCode
+            WHERE vcm.volunteerID = :volunteerID`,
+            [parseInt(volunteerID)],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        if (result.rows.length === 0) {
+            return [];
+        }
+
+        // Process the results in a single pass
+        return result.rows.map(community => ({
+            ...community,
+            MEMBERSCOUNT: community.MEMBERSCOUNT,
+            LOCATION: `${community.NEIGHBOURHOOD}, ${community.CITY}`
+        }));
+    }).catch((error) => {
+        console.error('Error fetching communities for volunteer:', error);
+        return [];
     });
 }
 
@@ -141,34 +235,45 @@ async function addNewAnimal(animalData) {
     const { animalType, name, plusCode, breed, sex, age } = animalData;
 
     return await withOracleDB(async (connection) => {
+        try {
+            const insertBreedRes = await connection.execute(
+                `INSERT INTO BreedInfo (breed) VALUES (:breed)`,
+                [breed],
+                { autoCommit: false }
+            );
 
-        const insertBreedRes = await connection.execute(
-            `INSERT INTO BreedInfo (breed) VALUES (:breed)`,
-            [breed],
-            { autoCommit: true }
-        );
+            if (insertBreedRes.rowsAffected === 0) {
+                console.error('Failed to insert breed info');
+                await connection.rollback();
+                return false;
+            }
 
-        if (insertBreedRes.rowsAffected === 0) {
-            console.error('Failed to insert breed info');
-            return false; // Return false if breed insertion fails
+            const insertAnimalres = await connection.execute(
+                `INSERT INTO Animal (animalType, name, plusCode, breed, sex, age) 
+                VALUES (:animalType, :name, :plusCode, :breed, :sex, :age)`,
+                [animalType, name, plusCode, breed, sex, parseInt(age)],
+                { autoCommit: false }
+            );
+
+            if (insertAnimalres.rowsAffected === 0) {
+                console.error('Failed to insert animal');
+                await connection.rollback();
+                return false;
+            }
+
+            await connection.commit();
+            return true;
+        } catch (error) {
+            await connection.rollback();
+            throw error;
         }
-
-        const insertAnimalres = await connection.execute(
-            `INSERT INTO Animal (animalType, name, plusCode, breed, sex, age) 
-            VALUES (:animalType, :name, :plusCode, :breed, :sex, :age)`,
-            [animalType, name, plusCode, breed, sex, parseInt(age)],
-            { autoCommit: true }
-        );
-
-
-        return insertAnimalres.rowsAffected > 0 && insertBreedRes.rowsAffected > 0;
     }).catch(() => {
         return false;
     });
 }
 
 async function fetchLocationsForVolunteer(userID) {
-    return withOracleDB(async (connection) => {
+    return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `SELECT vlm.plusCode, pcl.city, pcl.neighbourhood 
              FROM VolunteerLocationMapping vlm
@@ -186,29 +291,9 @@ async function fetchLocationsForVolunteer(userID) {
             PLUSCODE: row.PLUSCODE,
             TEXT: row.NEIGHBOURHOOD + ', ' + row.CITY
         }));
-
-
     }).catch((error) => {
         console.error('Error fetching locations for volunteer:', error);
         return [];
-    });
-}
-
-
-async function getLocationFromPlusCode(plusCode) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-        `SELECT city, neighbourhood FROM plusCodeLocation WHERE plusCode = :plusCode`,
-        [plusCode],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-        );
-
-        if (result.rows.length === 0) {
-            return 'Unknown Location';
-        }
-
-
-        return result.rows[0].CITY + ', ' + result.rows[0].NEIGHBOURHOOD;
     });
 }
 
@@ -232,43 +317,34 @@ async function getDateStringFromDate(date) {
 //       'animalID' (for link to animal page)
 async function fetchAnimalsForVolunteer(volunteerID) {
     return await withOracleDB(async (connection) => {
-        // Add validation for volunteerID
         if (!volunteerID) {
             return null;
         }
 
-        // fetch all animals in the locations of a volunteer
-        const animalsByLocation = await connection.execute(
-                `SELECT a.animalType, a.name, a.animalID, a.plusCode AS location
-                FROM Animal a, Volunteer v, VolunteerLocationMapping vlm
-                WHERE v.volunteerID = :volunteerID
-                AND vlm.volunteerID = v.volunteerID
-                AND a.plusCode = vlm.plusCode`, 
-                [parseInt(volunteerID)],
-                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        // fetch all animals with their location info and last fed date in a single query
+        const result = await connection.execute(
+            `SELECT a.animalType, a.name, a.animalID, 
+                    pcl.city, pcl.neighbourhood,
+                    (SELECT MAX(fe.eventDate) 
+                     FROM FeedingEvent fe
+                     INNER JOIN AnimalFedBy afb ON fe.eventID = afb.eventID
+                     WHERE afb.animalID = a.animalID) AS lastFed
+             FROM Animal a
+             JOIN VolunteerLocationMapping vlm ON a.plusCode = vlm.plusCode
+             JOIN PlusCodeLocation pcl ON a.plusCode = pcl.plusCode
+             WHERE vlm.volunteerID = :volunteerID`, 
+            [parseInt(volunteerID)],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
-
-        for (const animal of animalsByLocation.rows) {
-            // fetch the last fed date for each animal
-            const lastFedResult = await connection.execute(
-                `SELECT MAX(fe.eventDate) as LASTFED
-                FROM FeedingEvent fe
-                INNER JOIN AnimalFedBy afb ON fe.eventID = afb.eventID
-                WHERE afb.animalID = :animalID`, 
-                [animal.ANIMALID], 
-                {   autoCommit: true, 
-                    outFormat: oracledb.OUT_FORMAT_OBJECT }
-            );
-            // Handle the case where lastFed might be null
-            const lastFedData = lastFedResult.rows[0];
-            animal.LASTFED = (lastFedData && lastFedData.LASTFED) ? lastFedData.LASTFED : 'N/A';
-
-            animal.LOCATION = await getLocationFromPlusCode(animal.LOCATION);
-            animal.LASTFED = await getDateStringFromDate(animal.LASTFED);
-        }
-        
-        return animalsByLocation.rows;
+        // Process the results in a single pass
+        return result.rows.map(animal => ({
+            ...animal,
+            LOCATION: `${animal.CITY}, ${animal.NEIGHBOURHOOD}`,
+            LASTFED: animal.LASTFED ? 
+                new Date(animal.LASTFED).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 
+                'N/A'
+        }));
     }).catch((error) => {
         console.error('Error fetching animals for volunteer:', error);
         return null; // Return null on error to match your other functions
@@ -535,8 +611,6 @@ async function fetchAllLocations() {
             PLUSCODE: row.PLUSCODE,
             TEXT: row.NEIGHBOURHOOD + ', ' + row.CITY
         }));
-
-        return result.rows;
     }).catch((error) => {
         console.error('Error fetching all locations:', error);
         return [];
@@ -588,71 +662,57 @@ async function addNewLocation(locationData) {
             return false; // Location not found
         }
 
-        const connection = await oracledb.getConnection();
+        return await withOracleDB(async (connection) => {
+            // Check if location already exists
+            const locationExists = await connection.execute(
+                `SELECT COUNT(*) AS count FROM PlusCodeLocation WHERE plusCode = :plusCode`,
+                [plusCode],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
 
-        const locationExists = await connection.execute(
-            `SELECT COUNT(*) AS count FROM PlusCodeLocation WHERE plusCode = :plusCode`,
-            [plusCode],
-            { outFormat: oracledb.OUT_FORMAT_OBJECT }
-        );
+            if (locationExists.rows[0].COUNT > 0) {
+                console.log(`Location with Plus Code ${plusCode} already exists.`);
+                return true; // Location already exists
+            }
 
-        if (locationExists.rows[0].COUNT > 0) {
-            console.log(`Location with Plus Code ${plusCode} already exists.`);
-            return true; // Location already exists
-        }
+            // Insert all location data in a single transaction
+            const plusCodeLocationRes = await connection.execute(
+                `INSERT INTO PlusCodeLocation (plusCode, neighbourhood, city) 
+                VALUES (:plusCode, :neighbourhood, :city)`, 
+                { plusCode, neighbourhood, city },
+                { autoCommit: false }
+            );
 
-        const plusCodeLocationRes = await connection.execute(
-            `INSERT INTO PlusCodeLocation (plusCode, neighbourhood, city) 
-            VALUES (:plusCode, :neighbourhood, :city)`, 
-            {
-                plusCode,
-                neighbourhood,
-                city
-            },
-            { autoCommit: true }
-        );
+            const cityProvinceRes = await connection.execute(
+                `INSERT INTO ProvinceCountry (province, country)
+                VALUES (:province, :country)`,
+                { province, country },
+                { autoCommit: false }
+            );
 
-        if (plusCodeLocationRes.rowsAffected === 0) {
-            console.error('Failed to add new location');
-            return false; // Return false if insertion fails
-        }
+            const cityNeighbourhoodRes = await connection.execute(
+                `INSERT INTO CityNeighbourhood (city, neighbourhood, province) 
+                VALUES (:city, :neighbourhood, :province)`,
+                { city, neighbourhood, province },
+                { autoCommit: false }
+            );
 
-        const cityProvinceRes = await connection.execute(
-            `INSERT INTO ProvinceCountry (province, country)
-            VALUES (:province, :country)`,
-            {
-                province,
-                country
-            },
-            { autoCommit: true }
-        );
+            // Check if all insertions were successful
+            if (plusCodeLocationRes.rowsAffected === 0 || 
+                cityProvinceRes.rowsAffected === 0 || 
+                cityNeighbourhoodRes.rowsAffected === 0) {
+                await connection.rollback();
+                console.error('Failed to add new location - rolling back');
+                return false;
+            }
 
-        if (cityProvinceRes.rowsAffected === 0) {
-            console.error('Failed to add new city and province');
-            return false; // Return false if insertion fails
-        }
-
-        const cityNeighbourhoodRes = await connection.execute(
-            `INSERT INTO CityNeighbourhood (city, neighbourhood, province) 
-            VALUES (:city, :neighbourhood, :province)`,
-            {
-                city,
-                neighbourhood,
-                province
-            },
-            { autoCommit: true }
-        );
-        
-        if (cityNeighbourhoodRes.rowsAffected === 0) {
-            console.error('Failed to add new city and neighbourhood');
-            return false; // Return false if insertion fails
-        }
-
-        console.log(`New location added: ${neighbourhood}, ${city}, ${province}, ${country} with Plus Code: ${plusCode}`);
-        return true; // Return true if successful
+            await connection.commit();
+            console.log(`New location added: ${neighbourhood}, ${city}, ${province}, ${country} with Plus Code: ${plusCode}`);
+            return true;
+        });
     } catch (error) {
         console.error('Error adding new location:', error);
-        return false; // Return false on error
+        return false;
     }
 }
 
@@ -673,5 +733,6 @@ module.exports = {
     fetchVaccinationRecords,
     fetchAllVaccines,
     fetchAllVets,
-    logVaccination
+    logVaccination,
+    fetchCommunitiesForVolunteer
 };

@@ -117,6 +117,23 @@ router.post('/attempt-login', async (req, res) => {
     });
   });
 
+  router.get('/communities', async (req, res) => {
+    const volunteerID = req.query.user;
+
+    if (!volunteerID) {
+        return res.status(400).json({ message: 'Volunteer ID is required' });
+    }
+
+    console.log(`Fetching communities for volunteer ID: ${parseInt(volunteerID)}`);
+
+    const communities = await appService.fetchCommunitiesForVolunteer(volunteerID);
+    if (!communities) {
+        return res.status(404).json({ message: 'No communities found for this volunteer' });
+    }
+
+    res.json(communities);
+  });
+
 
   router.get('/animals', async (req, res) => {
     const volunteerID = req.query.user;
