@@ -1,6 +1,9 @@
 // Open Location Code (Plus Code) implementation based on Google's official specification
 // This is a complete, accurate implementation that generates proper, reversible Plus Codes
 
+// Attribution: Google LLC
+// License: Apache License, Version 2.0
+
 /**
  * Encode a latitude/longitude coordinate into a Plus Code
  * @param {number} lat - Latitude in decimal degrees (-90 to 90)
