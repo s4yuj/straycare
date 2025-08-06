@@ -229,6 +229,32 @@ router.post('/attempt-login', async (req, res) => {
       return res.status(500).json({ message: 'Update failed' });
     }
   });
+
+  router.post('/animal/:id/add-feeding', async (req, res) => {
+    const animalID = parseInt(req.params.id, 10);
+    const { notes } = req.body;
+
+    const cookies = cookie.parse(req.headers.cookie || '');
+    const volunteerID = cookies.volunteerID;
+    const { isLoggedIn } = require('./sessionCache');
+
+    if (!volunteerID || !isLoggedIn(volunteerID)) {
+        return res.status(401).json({ message: 'Not logged in' });
+    }
+
+    const isAuthorized = await appService.isVolunteerAllowedToViewAnimal(volunteerID, animalID);
+    if (!isAuthorized) {
+        return res.status(403).json({ message: 'Unauthorized' });
+    }
+
+    try {
+        await appService.logFeedingEvent(volunteerID, animalID, notes);
+        return res.status(200).json({ message: 'Feeding event recorded' });
+    } catch (err) {
+        console.error('Feeding log failed:', err);
+        return res.status(500).json({ message: 'Insert failed' });
+    }
+});
   
   router.get('/vaccines', async (req, res) => {
     try {
@@ -302,6 +328,24 @@ router.post('/animal/:id/add-vaccine', async (req, res) => {
     res.json(locations);
   });
 
+  router.get('/communities', async (req, res) => {
+    const volunteerID = req.query.user;
 
+    if (!volunteerID) {
+        return res.status(400).json({ message: 'User ID is required' });
+    }
+
+    try {
+        const communities = await appService.fetchCommunitiesForVolunteer(volunteerID);
+        if (!communities || communities.length === 0) {
+            return res.status(404).json({ message: 'No communities found' });
+        }
+
+        res.json(communities);
+    } catch (error) {
+        console.error('Error fetching communities:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
 
 module.exports = router;

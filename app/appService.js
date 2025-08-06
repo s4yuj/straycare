@@ -654,6 +654,86 @@ async function addNewLocation(locationData) {
         console.error('Error adding new location:', error);
         return false; // Return false on error
     }
+
+    async function logFeedingEvent(volunteerID, animalID, notes) {
+        return await withOracleDB(async (conn) => {
+            const date = new Date();
+    
+            // Generate new eventID
+            const result = await conn.execute(
+                `SELECT NVL(MAX(eventID), 0) + 1 AS NEWID FROM FeedingEvent`,
+                [],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+    
+            const eventID = result.rows[0].NEWID;
+    
+            // Insert into FeedingEvent
+            await conn.execute(
+                `INSERT INTO FeedingEvent (eventID, volunteerID, notes, eventDate)
+                 VALUES (:eid, :vid, :notes, SYSDATE)`,
+                [eventID, volunteerID, notes],
+                { autoCommit: false }
+            );
+    
+            // Insert into AnimalFedBy
+            await conn.execute(
+                `INSERT INTO AnimalFedBy (eventID, animalID)
+                 VALUES (:eid, :aid)`,
+                [eventID, animalID],
+                { autoCommit: false }
+            );
+    
+            await conn.commit();
+        });
+    }    
+}
+
+async function logFeedingEvent(volunteerID, animalID, notes) {
+    return await withOracleDB(async (conn) => {
+        const date = new Date();
+
+        // Generate new eventID
+        const result = await conn.execute(
+            `SELECT NVL(MAX(eventID), 0) + 1 AS NEWID FROM FeedingEvent`,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        const eventID = result.rows[0].NEWID;
+
+        // Insert into FeedingEvent
+        await conn.execute(
+            `INSERT INTO FeedingEvent (eventID, volunteerID, notes, eventDate)
+             VALUES (:eid, :vid, :notes, SYSDATE)`,
+            [eventID, volunteerID, notes],
+            { autoCommit: false }
+        );
+
+        // Insert into AnimalFedBy
+        await conn.execute(
+            `INSERT INTO AnimalFedBy (eventID, animalID)
+             VALUES (:eid, :aid)`,
+            [eventID, animalID],
+            { autoCommit: false }
+        );
+        await conn.commit();
+    });
+}
+
+async function fetchCommunitiesForVolunteer(volunteerID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT DISTINCT c.communityID, c.name, c.description
+             FROM Community c
+             JOIN VolunteerLocationMapping vlm ON c.plusCode = vlm.plusCode
+             WHERE vlm.volunteerID = :volunteerID`,
+            [parseInt(volunteerID)],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        return result.rows;
+    });
 }
 
 
@@ -673,5 +753,7 @@ module.exports = {
     fetchVaccinationRecords,
     fetchAllVaccines,
     fetchAllVets,
-    logVaccination
+    logVaccination,
+    logFeedingEvent, 
+    fetchCommunitiesForVolunteer
 };
