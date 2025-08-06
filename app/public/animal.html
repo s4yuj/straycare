@@ -171,6 +171,54 @@ display:flex;flex-direction:column;gap:1rem;">
         </div>
     </div>
 
+    <!-- ===== Feeding Modal ===== -->
+    <div id="feeding-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+z-index:9999;align-items:center;justify-content:center;">
+        <div id="feeding-modal" style="background:#fff;border-radius:8px;width:360px;max-width:90%;
+padding:1.5rem;box-shadow:0 4px 16px rgba(0,0,0,0.25);
+display:flex;flex-direction:column;gap:1rem;">
+            <h3 style="margin:0;font-size:1.25rem;">Log Feeding Event</h3>
+            <form id="feeding-form" style="display:flex;flex-direction:column;gap:1rem;">
+
+                <!-- Animal Name (readonly) -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Animal
+                    <input id="feeding-animal-name" type="text" readonly
+                        style="padding:0.3rem;border:1px solid #ccc;border-radius:4px;">
+                </label>
+
+                <!-- Event Date (readonly) -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Date
+                    <input id="feeding-date" type="text" readonly
+                        style="padding:0.3rem;border:1px solid #ccc;border-radius:4px;">
+                </label>
+
+                <!-- Notes -->
+                <label style="display:flex;flex-direction:column;font-weight:500;">
+                    Notes (optional)
+                    <textarea id="feeding-notes" rows="3"
+                        style="padding:0.5rem;border:1px solid #ccc;border-radius:4px;"></textarea>
+                </label>
+
+                <!-- Coming soon: Add another animal -->
+                <button type="button" disabled style="padding:0.25rem;border:none;background:transparent;color:#777;
+                cursor:not-allowed;text-align:left;">
+                    + Add Another Animal (coming soon)
+                </button>
+
+                <!-- Action buttons -->
+                <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                    <button type="button" id="cancel-feeding-btn" style="padding:0.5rem 1rem;background:#c0c0c0;border:none;
+             border-radius:4px;cursor:pointer;">Discard</button>
+                    <button type="submit" id="save-feeding-btn" style="padding:0.5rem 1rem;background:#0069d9;color:#fff;border:none;
+             border-radius:4px;cursor:pointer;">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
     <script src="animal_scripts.js"></script>
 </body>
 

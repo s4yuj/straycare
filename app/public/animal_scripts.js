@@ -304,3 +304,49 @@ async function populateDropdowns() {
         vetSelect.appendChild(opt);
     }
 }
+
+/* ========= Feeding Modal wiring ========= */
+const feedingOverlay = document.getElementById('feeding-modal-overlay');
+const feedingBtn = document.getElementById('add-feeding-btn');
+const cancelFeedingBtn = document.getElementById('cancel-feeding-btn');
+const feedingForm = document.getElementById('feeding-form');
+
+const feedingAnimalName = document.getElementById('feeding-animal-name');
+const feedingDate = document.getElementById('feeding-date');
+const feedingNotes = document.getElementById('feeding-notes');
+
+feedingBtn.addEventListener('click', () => {
+    feedingOverlay.style.display = 'flex';
+
+    const nameText = document.getElementById('animal-name').textContent.trim();
+    feedingAnimalName.value = nameText;
+
+    const today = new Date();
+    feedingDate.value = today.toLocaleDateString('en-US');
+});
+
+cancelFeedingBtn.addEventListener('click', () => {
+    feedingOverlay.style.display = 'none';
+});
+
+feedingForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const animalID = new URLSearchParams(window.location.search).get('id');
+    const notes = feedingNotes.value.trim();
+
+    const payload = { notes };
+
+    const res = await fetch(`/animal/${animalID}/add-feeding`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+        feedingOverlay.style.display = 'none';
+        window.location.reload();
+    } else {
+        const msg = await res.json();
+        alert('Error: ' + msg.message);
+    }
+});
