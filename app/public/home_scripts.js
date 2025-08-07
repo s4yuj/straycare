@@ -49,7 +49,7 @@ async function fetchAnimalsForUser(volunteerID) {
         } catch (error) {
             console.error('Error fetching animals:', error);
             const tableBody = document.getElementById('animals-table').querySelector('tbody');
-            tableBody.innerHTML = '<tr><td>Error fetching animals</td></tr>';
+            tableBody.innerHTML = '<tr><td>No animals found near you.</td></tr>';
         }
 }
 

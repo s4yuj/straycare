@@ -145,3 +145,36 @@ a:hover {
     outline: none;
     box-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
   }
+
+  .filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .filter-toggle {
+    padding: 6px 12px;
+    background-color: #fdb996;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+  }
+  
+  .filter-toggle.active {
+    background-color: #f85b00;
+    border-color: #6cbf7d;
+  }
+  
+  .apply-button {
+    padding: 6px 14px;
+    background-color: #f0855a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+  }  

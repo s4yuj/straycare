@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Community Page</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="main-content-glass">
+        <h1 id="community-name">[Community Name]</h1>
+        <p id="community-description">[Community Description]</p>
+        <p id="community-location">Located in: [City], [Neighbourhood], [Province], [Country]</p>
+
+        <hr>
+
+        <h2>Volunteers in This Community</h2>
+        <div class="filter-controls">
+            <button id="filter-division" class="filter-toggle">Every Species</button>
+            <button id="filter-active" class="filter-toggle">Active Members (5+ animals)</button>
+            <button id="apply-volunteer-filters" class="apply-button">Apply Filters</button>
+        </div>
+
+        <table id="volunteer-table">
+            <!-- Filled dynamically -->
+        </table>
+
+        <hr>
+
+        <h2>Animals Fed by Community Volunteers</h2>
+        <div class="filter-controls">
+            <button id="filter-undervax" class="filter-toggle">Show Only Under-Vaccinated</button>
+            <span>Select Attributes:</span>
+            <label><input type="checkbox" class="animal-attr" value="name" checked>Name</label>
+            <label><input type="checkbox" class="animal-attr" value="breed" checked>Breed</label>
+            <label><input type="checkbox" class="animal-attr" value="age">Age</label>
+            <label><input type="checkbox" class="animal-attr" value="sex">Sex</label>
+            <label><input type="checkbox" class="animal-attr" value="animalType">Type</label>
+        </div>
+
+        <table id="animal-table">
+            <!-- Filled dynamically -->
+        </table>
+
+        <script src="community_scripts.js"></script>
+    </div>
+</body>
+</html>

@@ -14,7 +14,7 @@ const dbConfig = {
     poolMax: 7,
     poolIncrement: 1,
     poolTimeout: 60
-}; 
+};
 
 // initialize connection pool
 async function initializeConnectionPool() {
@@ -87,14 +87,14 @@ async function fetchVolunteer(volunteerID) {
             { outFormat: oracledb.OUT_FORMAT_OBJECT } // Ensures the result is returned as an object
         );
 
-        return result.rows.length > 0 ? result.rows[0]: null;
+        return result.rows.length > 0 ? result.rows[0] : null;
     }).catch(() => {
         return null;
     });
 }
 
 async function addNewVolunteer(userData) {
-    const { name, phone, plusCode} = userData;
+    const { name, phone, plusCode } = userData;
 
     return await withOracleDB(async (connection) => {
         try {
@@ -111,7 +111,7 @@ async function addNewVolunteer(userData) {
             if (insertVolunteerRes.rowsAffected === 0) {
                 console.error('Failed to insert volunteer');
                 await connection.rollback();
-                return -1; 
+                return -1;
             }
 
             const newVolunteerID = insertVolunteerRes.outBinds.volunteerID[0];
@@ -126,58 +126,11 @@ async function addNewVolunteer(userData) {
             if (insertMappingRes.rowsAffected === 0) {
                 console.error('Failed to insert volunteer location mapping');
                 await connection.rollback();
-                return -1; 
-            }
-
-            // if a community exists where user plusCode is community pluscode, add volunteer to that community
-            // otherwise, create a new community with null name and description and add volunteer to that community
-            const communityCheck = await connection.execute(
-                `SELECT communityID FROM Community WHERE plusCode = :plusCode`,
-                [plusCode],
-                { outFormat: oracledb.OUT_FORMAT_OBJECT }
-            );
-
-            let communityID = null;
-
-            if (communityCheck.rows.length > 0) {
-                communityID = communityCheck.rows[0].COMMUNITYID;
-            } else {
-                // Create a new community with null name and description
-                const insertCommunityRes = await connection.execute(
-                    `INSERT INTO Community (name, description, plusCode) 
-                    VALUES (NULL, NULL, :plusCode) RETURNING communityID INTO :communityID`,
-                    {
-                        plusCode: plusCode,
-                        communityID: { type: oracledb.NUMBER, dir: oracledb.BIND_OUT }
-                    },
-                    { autoCommit: false }
-                );
-
-                if (insertCommunityRes.rowsAffected === 0) {
-                    console.error('Failed to create new community');
-                    await connection.rollback();
-                    return -1; 
-                }
-
-                communityID = insertCommunityRes.outBinds.communityID[0];
-            }
-
-            const insertCommunityRes = await connection.execute(
-                `INSERT INTO VolunteerCommunityMapping (communityID, volunteerID) 
-                VALUES (:communityID, :volunteerID)`,
-                [communityID, newVolunteerID],
-                { autoCommit: false }
-            );
-
-            if (insertCommunityRes.rowsAffected === 0) {
-                console.error('Failed to insert volunteer into community');
-                await connection.rollback();
-                return -1; 
+                return -1;
             }
 
             await connection.commit();
             console.log(`New volunteer added: ${name} with ID: ${newVolunteerID}`);
-            console.log(`Volunteer added to community with ID: ${communityID}`);
             return newVolunteerID;
         } catch (error) {
             await connection.rollback();
@@ -185,7 +138,7 @@ async function addNewVolunteer(userData) {
         }
     }).catch(() => {
         console.error('Error adding new volunteer');
-        return -1; 
+        return -1;
     });
 }
 
@@ -290,7 +243,7 @@ async function fetchAnimalsForVolunteer(volunteerID) {
              FROM Animal a
              JOIN VolunteerLocationMapping vlm ON a.plusCode = vlm.plusCode
              JOIN PlusCodeLocation pcl ON a.plusCode = pcl.plusCode
-             WHERE vlm.volunteerID = :volunteerID`, 
+             WHERE vlm.volunteerID = :volunteerID`,
             [parseInt(volunteerID)],
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
@@ -299,8 +252,8 @@ async function fetchAnimalsForVolunteer(volunteerID) {
         return result.rows.map(animal => ({
             ...animal,
             LOCATION: `${animal.CITY}, ${animal.NEIGHBOURHOOD}`,
-            LASTFED: animal.LASTFED ? 
-                new Date(animal.LASTFED).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 
+            LASTFED: animal.LASTFED ?
+                new Date(animal.LASTFED).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) :
                 'N/A'
         }));
     }).catch((error) => {
@@ -311,166 +264,166 @@ async function fetchAnimalsForVolunteer(volunteerID) {
 
 async function isVolunteerAllowedToViewAnimal(volunteerID, animalID) {
     return await withOracleDB(async (connection) => {
-      const result = await connection.execute(
-        `SELECT COUNT(*) as COUNT
+        const result = await connection.execute(
+            `SELECT COUNT(*) as COUNT
          FROM Animal a
          JOIN VolunteerLocationMapping vlm ON a.plusCode = vlm.plusCode
          WHERE a.animalID = :animalID AND vlm.volunteerID = :volunteerID`,
-        [animalID, volunteerID],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-      return result.rows[0].COUNT > 0;
+            [animalID, volunteerID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows[0].COUNT > 0;
     });
-  }
-  
-  async function fetchAnimalFullProfile(animalID) {
+}
+
+async function fetchAnimalFullProfile(animalID) {
     return await withOracleDB(async (connection) => {
-      const [animalRow] = (await connection.execute(
-        `SELECT a.*, b.description AS DESCRIPTION 
+        const [animalRow] = (await connection.execute(
+            `SELECT a.*, b.description AS DESCRIPTION 
          FROM Animal a 
          LEFT JOIN BreedInfo b ON a.breed = b.breed 
          WHERE a.animalID = :id`,
-        [animalID],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      )).rows;
-  
-      if (!animalRow) return null;
-  
-      const profile = {
-        ANIMALID: animalRow.ANIMALID,
-        NAME: animalRow.NAME,
-        AGE: animalRow.AGE,
-        SEX: animalRow.SEX,
-        BREED: animalRow.BREED,
-        ANIMALTYPE: animalRow.ANIMALTYPE,
-        PLUSCODE: animalRow.PLUSCODE,
-        DESCRIPTION: animalRow.DESCRIPTION ?? ''
-      };
-  
-      // Dog or Cat specific fields
-      if (animalRow.ANIMALTYPE === 'Dog') {
-        const [dogRow] = (await connection.execute(
-          `SELECT isTrained FROM Dog WHERE animalID = :id`,
-          [animalID],
-          { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            [animalID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
         )).rows;
-        profile.ISTRAINED = dogRow?.ISTRAINED ?? null;
-      } else if (animalRow.ANIMALTYPE === 'Cat') {
-        const [catRow] = (await connection.execute(
-          `SELECT isDeclawed, isEarTipped FROM Cat WHERE animalID = :id`,
-          [animalID],
-          { outFormat: oracledb.OUT_FORMAT_OBJECT }
-        )).rows;
-        profile.ISDECLAWED = catRow?.ISDECLAWED ?? null;
-        profile.ISEARTIPPED = catRow?.ISEARTIPPED ?? null;
-      }
-  
-      // Location
-      const locationRes = await connection.execute(
-        `SELECT c.city, c.neighbourhood, cn.province, pc.country
+
+        if (!animalRow) return null;
+
+        const profile = {
+            ANIMALID: animalRow.ANIMALID,
+            NAME: animalRow.NAME,
+            AGE: animalRow.AGE,
+            SEX: animalRow.SEX,
+            BREED: animalRow.BREED,
+            ANIMALTYPE: animalRow.ANIMALTYPE,
+            PLUSCODE: animalRow.PLUSCODE,
+            DESCRIPTION: animalRow.DESCRIPTION ?? ''
+        };
+
+        // Dog or Cat specific fields
+        if (animalRow.ANIMALTYPE === 'Dog') {
+            const [dogRow] = (await connection.execute(
+                `SELECT isTrained FROM Dog WHERE animalID = :id`,
+                [animalID],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            )).rows;
+            profile.ISTRAINED = dogRow?.ISTRAINED ?? null;
+        } else if (animalRow.ANIMALTYPE === 'Cat') {
+            const [catRow] = (await connection.execute(
+                `SELECT isDeclawed, isEarTipped FROM Cat WHERE animalID = :id`,
+                [animalID],
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            )).rows;
+            profile.ISDECLAWED = catRow?.ISDECLAWED ?? null;
+            profile.ISEARTIPPED = catRow?.ISEARTIPPED ?? null;
+        }
+
+        // Location
+        const locationRes = await connection.execute(
+            `SELECT c.city, c.neighbourhood, cn.province, pc.country
          FROM PlusCodeLocation c
          JOIN CityNeighbourhood cn ON c.city = cn.city AND c.neighbourhood = cn.neighbourhood
          JOIN ProvinceCountry pc ON cn.province = pc.province
          WHERE c.plusCode = :plusCode`,
-        [animalRow.PLUSCODE],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-      if (locationRes.rows.length > 0) {
-        const loc = locationRes.rows[0];
-        profile.LOCATION = `${loc.CITY}, ${loc.NEIGHBOURHOOD}, ${loc.PROVINCE}, ${loc.COUNTRY}`;
-      } else {
-        profile.LOCATION = "Unknown";
-      }
-  
-      // Feeding info
-      const fedRes = await connection.execute(
-        `SELECT MAX(fe.eventDate) AS lastFed, v.name AS fedBy
+            [animalRow.PLUSCODE],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        if (locationRes.rows.length > 0) {
+            const loc = locationRes.rows[0];
+            profile.LOCATION = `${loc.CITY}, ${loc.NEIGHBOURHOOD}, ${loc.PROVINCE}, ${loc.COUNTRY}`;
+        } else {
+            profile.LOCATION = "Unknown";
+        }
+
+        // Feeding info
+        const fedRes = await connection.execute(
+            `SELECT MAX(fe.eventDate) AS lastFed, v.name AS fedBy
          FROM FeedingEvent fe
          JOIN AnimalFedBy afb ON fe.eventID = afb.eventID
          JOIN Volunteer v ON fe.volunteerID = v.volunteerID
          WHERE afb.animalID = :id
          GROUP BY v.name
          ORDER BY lastFed DESC FETCH FIRST 1 ROWS ONLY`,
-        [animalID],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      if (fedRes.rows.length > 0) {
-        profile.LASTFED = new Date(fedRes.rows[0].LASTFED).toLocaleDateString('en-US');
-        profile.LASTFEDBY = fedRes.rows[0].FEDBY;
-      } else {
-        profile.LASTFED = 'N/A';
-        profile.LASTFEDBY = 'N/A';
-      }
-  
-      return profile;
-    });
-  }
-
-  async function updateAnimalEditableFields(animalID, { description, age, sex, trained }) {
-    return await withOracleDB(async (conn) => {
-      const result = await conn.execute(
-        `SELECT breed FROM Animal WHERE animalID = :id`,
-        [animalID],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      if (result.rows.length === 0) throw new Error("Animal not found");
-      const breed = result.rows[0].BREED;
-  
-      await conn.execute(
-        `UPDATE BreedInfo SET description = :description_val WHERE breed = :breed_val`,
-        {
-          description_val: description,
-          breed_val: breed
-        },
-        { autoCommit: false }
-      );
-  
-      await conn.execute(
-        `UPDATE Animal SET age = :age, sex = :sex WHERE animalID = :id`,
-        [age, sex, animalID],
-        { autoCommit: false }
-      );
-  
-      const dogCheck = await conn.execute(
-        `SELECT COUNT(*) AS CNT FROM Dog WHERE animalID = :id`,
-        [animalID],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-  
-      if (dogCheck.rows[0].CNT > 0) {
-        await conn.execute(
-          `UPDATE Dog SET isTrained = :trained WHERE animalID = :id`,
-          [trained === 'Y' ? 'Y' : 'N', animalID],
-          { autoCommit: false }
+            [animalID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
-      }
-  
-      await conn.commit();
-    });
-  }
 
-  async function fetchFeedingHistory(animalID) {
+        if (fedRes.rows.length > 0) {
+            profile.LASTFED = new Date(fedRes.rows[0].LASTFED).toLocaleDateString('en-US');
+            profile.LASTFEDBY = fedRes.rows[0].FEDBY;
+        } else {
+            profile.LASTFED = 'N/A';
+            profile.LASTFEDBY = 'N/A';
+        }
+
+        return profile;
+    });
+}
+
+async function updateAnimalEditableFields(animalID, { description, age, sex, trained }) {
     return await withOracleDB(async (conn) => {
-      const result = await conn.execute(
-        `SELECT fe.eventDate, v.name AS volunteer, fe.notes
+        const result = await conn.execute(
+            `SELECT breed FROM Animal WHERE animalID = :id`,
+            [animalID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        if (result.rows.length === 0) throw new Error("Animal not found");
+        const breed = result.rows[0].BREED;
+
+        await conn.execute(
+            `UPDATE BreedInfo SET description = :description_val WHERE breed = :breed_val`,
+            {
+                description_val: description,
+                breed_val: breed
+            },
+            { autoCommit: false }
+        );
+
+        await conn.execute(
+            `UPDATE Animal SET age = :age, sex = :sex WHERE animalID = :id`,
+            [age, sex, animalID],
+            { autoCommit: false }
+        );
+
+        const dogCheck = await conn.execute(
+            `SELECT COUNT(*) AS CNT FROM Dog WHERE animalID = :id`,
+            [animalID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        if (dogCheck.rows[0].CNT > 0) {
+            await conn.execute(
+                `UPDATE Dog SET isTrained = :trained WHERE animalID = :id`,
+                [trained === 'Y' ? 'Y' : 'N', animalID],
+                { autoCommit: false }
+            );
+        }
+
+        await conn.commit();
+    });
+}
+
+async function fetchFeedingHistory(animalID) {
+    return await withOracleDB(async (conn) => {
+        const result = await conn.execute(
+            `SELECT fe.eventDate, v.name AS volunteer, fe.notes
          FROM FeedingEvent fe
          JOIN AnimalFedBy afb ON fe.eventID = afb.eventID
          JOIN Volunteer v ON fe.volunteerID = v.volunteerID
          WHERE afb.animalID = :animalID
          ORDER BY fe.eventDate DESC`,
-        [animalID],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-      return result.rows;
+            [animalID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows;
     });
-  }
+}
 
-  async function fetchVaccinationRecords(animalID) {
+async function fetchVaccinationRecords(animalID) {
     return await withOracleDB(async (conn) => {
-      const result = await conn.execute(
-        `SELECT v.name AS vaccine, v.protectsAgainst, vd.dosage, vt.name AS vet, avr.dateGiven
+        const result = await conn.execute(
+            `SELECT v.name AS vaccine, v.protectsAgainst, vd.dosage, vt.name AS vet, avr.dateGiven
          FROM AnimalVaccinationRecord avr
          JOIN AnimalVaccinationEvent ave 
            ON avr.animalID = ave.animalID 
@@ -481,14 +434,14 @@ async function isVolunteerAllowedToViewAnimal(volunteerID, animalID) {
          JOIN Vet vt ON ave.vetID = vt.vetID
          WHERE avr.animalID = :animalID
          ORDER BY avr.dateGiven DESC`,
-        [animalID],
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
-      return result.rows;
+            [animalID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows;
     });
-  }
-  
-  async function fetchAllVaccines() {
+}
+
+async function fetchAllVaccines() {
     return await withOracleDB(async (conn) => {
         const result = await conn.execute(
             `SELECT vaccineID, name FROM Vaccine`,
@@ -539,7 +492,7 @@ async function logVaccination(animalID, vaccineID, vetID) {
              VALUES (:rid, :aid, :vid, SYSDATE)`,
             [recordID, animalID, vaccineID],
             { autoCommit: false }
-          );      
+        );
 
         await conn.execute(
             `INSERT INTO AnimalVaccinationEvent (animalID, vaccineID, dateGiven, vetID)
@@ -615,7 +568,7 @@ async function addNewLocation(locationData) {
 
     try {
         const plusCode = await generatePlusCode(`${neighbourhood}, ${city}, ${province}, ${country}`);
-        
+
         if (!plusCode) {
             return false; // Location not found
         }
@@ -636,7 +589,7 @@ async function addNewLocation(locationData) {
             // Insert all location data in a single transaction
             const plusCodeLocationRes = await connection.execute(
                 `INSERT INTO PlusCodeLocation (plusCode, neighbourhood, city) 
-                VALUES (:plusCode, :neighbourhood, :city)`, 
+                VALUES (:plusCode, :neighbourhood, :city)`,
                 { plusCode, neighbourhood, city },
                 { autoCommit: false }
             );
@@ -656,8 +609,8 @@ async function addNewLocation(locationData) {
             );
 
             // Check if all insertions were successful
-            if (plusCodeLocationRes.rowsAffected === 0 || 
-                cityProvinceRes.rowsAffected === 0 || 
+            if (plusCodeLocationRes.rowsAffected === 0 ||
+                cityProvinceRes.rowsAffected === 0 ||
                 cityNeighbourhoodRes.rowsAffected === 0) {
                 await connection.rollback();
                 console.error('Failed to add new location - rolling back');
@@ -670,7 +623,7 @@ async function addNewLocation(locationData) {
         });
     } catch (error) {
         console.error('Error adding new location:', error);
-        return false; 
+        return false;
     }
 }
 
@@ -721,12 +674,16 @@ async function fetchCommunitiesForVolunteer(volunteerID) {
                         ) THEN 1
                         ELSE 0
                     END AS isMember,
-
-                    (SELECT COUNT(*) 
-                     FROM VolunteerCommunityMapping vcm
-                     JOIN FeedingEvent fe ON fe.volunteerID = vcm.volunteerID
-                     WHERE vcm.communityID = c.communityID) AS activity
-
+                    (
+                    SELECT COUNT(DISTINCT fe2.eventID)
+                    FROM   VolunteerCommunityMapping vcm2
+                    JOIN   FeedingEvent        fe2  ON fe2.volunteerID = vcm2.volunteerID
+                    JOIN   AnimalFedBy         afb2 ON afb2.eventID     = fe2.eventID
+                    JOIN   Animal              a2   ON a2.animalID      = afb2.animalID
+                    JOIN   Community           c2   ON c2.communityID   = vcm2.communityID
+                    WHERE  vcm2.communityID = c.communityID
+                    AND  a2.plusCode      = c2.plusCode
+                ) AS activity
              FROM Community c
              JOIN VolunteerLocationMapping vlm ON c.plusCode = vlm.plusCode
              WHERE vlm.volunteerID = :volID`,
@@ -767,13 +724,135 @@ async function leaveCommunity(volunteerID, communityID) {
     });
 }
 
+async function getCommunityInfo(communityID) {
+    return await withOracleDB(async (conn) => {
+        const result = await conn.execute(
+            `SELECT c.name,
+                  c.description,
+                  pcl.city,
+                  pcl.neighbourhood,
+                  cn.province,
+                  pc.country
+           FROM   Community            c
+           JOIN   PlusCodeLocation     pcl ON c.plusCode = pcl.plusCode
+           JOIN   CityNeighbourhood    cn  ON cn.city = pcl.city
+                                          AND cn.neighbourhood = pcl.neighbourhood
+           JOIN   ProvinceCountry      pc  ON pc.province = cn.province
+           WHERE  c.communityID = :id`,
+            [communityID],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows[0];
+    });
+}
+
+async function getFilteredVolunteers(communityID, filterDivision, filterActive) {
+    return await withOracleDB(async (conn) => {
+        // base set: everyone in the community
+        let baseQuery = `
+      SELECT v.volunteerID, v.name, v.phone
+      FROM   Volunteer v
+      JOIN   VolunteerCommunityMapping vcm
+             ON v.volunteerID = vcm.volunteerID
+      WHERE  vcm.communityID = :id`;
+
+        // division filter: volunteers who have fed **each** species (Dog & Cat) present in
+        // this community’s area
+        if (filterDivision === 'true') {
+            baseQuery = `
+        SELECT v.volunteerID, v.name, v.phone
+        FROM   Volunteer v
+        JOIN   VolunteerCommunityMapping vcm
+               ON v.volunteerID = vcm.volunteerID
+        WHERE  vcm.communityID = :id
+          AND NOT EXISTS (
+             SELECT 1
+             FROM   ( SELECT DISTINCT a.animalType
+                      FROM   Animal a
+                      JOIN   Community c2
+                             ON c2.plusCode = a.plusCode
+                      WHERE  c2.communityID = :id ) species
+             WHERE NOT EXISTS (
+                   SELECT 1
+                   FROM   FeedingEvent fe
+                   JOIN   AnimalFedBy afb  ON fe.eventID = afb.eventID
+                   JOIN   Animal      a2   ON afb.animalID = a2.animalID
+                   WHERE  fe.volunteerID = v.volunteerID
+                     AND  a2.animalType  = species.animalType
+                     AND  a2.plusCode    = (SELECT plusCode
+                                            FROM   Community
+                                            WHERE  communityID = :id)
+             )
+          )`;
+        }
+
+        // active filter: volunteers who have fed **more than 5 distinct animals** in this
+        // community’s area
+        if (filterActive === 'true') {
+            baseQuery = `
+        SELECT v.volunteerID, v.name, v.phone
+        FROM   Volunteer v
+        JOIN   FeedingEvent      fe  ON fe.volunteerID = v.volunteerID
+        JOIN   AnimalFedBy       afb ON afb.eventID    = fe.eventID
+        JOIN   Animal            a   ON a.animalID     = afb.animalID
+        WHERE  a.plusCode = (SELECT plusCode
+                             FROM   Community
+                             WHERE  communityID = :id)
+        GROUP BY v.volunteerID, v.name, v.phone
+        HAVING COUNT(DISTINCT a.animalID) > 5`;
+        }
+
+        const result = await conn.execute(baseQuery, [communityID], {
+            outFormat: oracledb.OUT_FORMAT_OBJECT,
+        });
+
+        return result.rows;
+    });
+}
+
+async function getFilteredAnimals(communityID, undervaxOnly) {
+    return await withOracleDB(async (conn) => {
+        const avgSubquery = `
+        SELECT AVG(vcount)
+        FROM  (SELECT COUNT(*) AS vcount
+               FROM   AnimalVaccinationRecord
+               GROUP  BY animalID)`;
+
+        const query = `
+        SELECT DISTINCT a.animalID, a.name, a.breed, a.age, a.sex, a.animalType
+        FROM   Animal a
+        WHERE  a.plusCode = (SELECT plusCode
+                             FROM   Community
+                             WHERE  communityID = :id)
+          AND  a.animalID IN (
+                SELECT afb.animalID
+                FROM   FeedingEvent fe
+                JOIN   AnimalFedBy  afb ON afb.eventID = fe.eventID
+                WHERE  fe.volunteerID IN (
+                        SELECT volunteerID
+                        FROM   VolunteerCommunityMapping
+                        WHERE  communityID = :id
+                      )
+              )
+        ${undervaxOnly === 'true' ? `AND (
+            SELECT COUNT(*)
+            FROM   AnimalVaccinationRecord avr
+            WHERE  avr.animalID = a.animalID
+          ) < (${avgSubquery})` : ''}`;
+
+        const result = await conn.execute(query, [communityID], {
+            outFormat: oracledb.OUT_FORMAT_OBJECT,
+        });
+        return result.rows;
+    });
+}
 
 module.exports = {
     testOracleConnection,
     fetchVolunteer,
     fetchAnimalsForVolunteer,
     fetchLocationsForVolunteer,
-    addNewAnimal, 
+    addNewAnimal,
     fetchAllLocations,
     addNewLocation,
     addNewVolunteer,
@@ -785,8 +864,11 @@ module.exports = {
     fetchAllVaccines,
     fetchAllVets,
     logVaccination,
-    logFeedingEvent, 
+    logFeedingEvent,
     fetchCommunitiesForVolunteer,
     joinCommunity,
-    leaveCommunity
+    leaveCommunity,
+    getCommunityInfo,
+    getFilteredAnimals,
+    getFilteredVolunteers
 };
