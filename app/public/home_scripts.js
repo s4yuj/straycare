@@ -180,7 +180,7 @@ async function showAddAnimalForm() {
 
 async function showCommunityTable(communities) {
     const tableBody = document.getElementById('community-table-body');
-    tableBody.innerHTML = ''; // Clear existing rows
+    tableBody.innerHTML = ''; 
 
     if (communities.length === 0) {
         tableBody.innerHTML = '<tr><td colspan="3">No communities found</td></tr>';
@@ -200,7 +200,7 @@ async function showCommunityTable(communities) {
 
 document.addEventListener('DOMContentLoaded', async function() {
     const volunteerID = await checkLoginAndUpdateUserInfo();
-    if (volunteerID) {  // Only fetch data if we got a valid ID
+    if (volunteerID) {  
         fetchAnimalsForUser(volunteerID);
         fetchCommunitiesForUser(volunteerID);
         document.getElementById('sort-select').addEventListener('change', () => {

@@ -106,7 +106,7 @@ async function showNewLocationForm(event) {
     document.getElementById('save-location-button').addEventListener('click', addNewLocation);
     document.getElementById('cancel-location-button').addEventListener('click', () => {
         formContainer.style.display = 'none';
-        document.getElementById('location-message').style.display = 'none'; // Hide the message element
+        document.getElementById('location-message').style.display = 'none'; 
     });
 }
 
@@ -129,7 +129,6 @@ async function populateRegisterLocations() {
         if (response.status === 200) {
             const locations = await response.json();
             if (locations && locations.length > 0) {
-                // Clear previous options before repopulating (fix duplicate locations bug)
                 locationSelect.innerHTML = '';
                 const placeholder = document.createElement('option');
                 placeholder.value = '';
@@ -208,7 +207,7 @@ async function addNewLocation(event) {
         messageElement.style.display = "block";
     }
 
-    // Hide the form after submission
+    // hide the form after submission
     const formContainer = document.getElementById('new-location-container');
     if (formContainer) {
         formContainer.style.display = 'none';
@@ -291,9 +290,3 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('login-section').style.display = 'block';
     });
 });
-
-// General function to refresh the displayed table data. 
-// You can invoke this after any table-modifying operation to keep consistency.
-// function fetchTableData() {
-//     fetchAndDisplayUsers();
-// }

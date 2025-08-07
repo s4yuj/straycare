@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     [divisionBtn, activeBtn, undervaxBtn].forEach(btn =>
         btn?.addEventListener('click', () => {
             toggleBtn(btn);
-            if (btn === undervaxBtn) loadAnimals();   // <-- refresh animals when filter toggles
+            if (btn === undervaxBtn) loadAnimals();
         })
     );
 

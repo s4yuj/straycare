@@ -83,8 +83,8 @@ async function fetchVolunteer(volunteerID) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `SELECT * FROM Volunteer WHERE volunteerID = :volunteerID`,
-            [parseInt(volunteerID)],  // Ensure the ID is an integer
-            { outFormat: oracledb.OUT_FORMAT_OBJECT } // Ensures the result is returned as an object
+            [parseInt(volunteerID)],  // ensure the ID is an integer
+            { outFormat: oracledb.OUT_FORMAT_OBJECT } // ensures the result is returned as an object
         );
 
         return result.rows.length > 0 ? result.rows[0] : null;
@@ -248,7 +248,6 @@ async function fetchAnimalsForVolunteer(volunteerID) {
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
-        // Process the results in a single pass
         return result.rows.map(animal => ({
             ...animal,
             LOCATION: `${animal.CITY}, ${animal.NEIGHBOURHOOD}`,
@@ -258,7 +257,7 @@ async function fetchAnimalsForVolunteer(volunteerID) {
         }));
     }).catch((error) => {
         console.error('Error fetching animals for volunteer:', error);
-        return null; // Return null on error to match your other functions
+        return null; 
     });
 }
 
@@ -300,7 +299,6 @@ async function fetchAnimalFullProfile(animalID) {
             DESCRIPTION: animalRow.DESCRIPTION ?? ''
         };
 
-        // Dog or Cat specific fields
         if (animalRow.ANIMALTYPE === 'Dog') {
             const [dogRow] = (await connection.execute(
                 `SELECT isTrained FROM Dog WHERE animalID = :id`,
@@ -318,7 +316,6 @@ async function fetchAnimalFullProfile(animalID) {
             profile.ISEARTIPPED = catRow?.ISEARTIPPED ?? null;
         }
 
-        // Location
         const locationRes = await connection.execute(
             `SELECT c.city, c.neighbourhood, cn.province, pc.country
          FROM PlusCodeLocation c
@@ -335,7 +332,6 @@ async function fetchAnimalFullProfile(animalID) {
             profile.LOCATION = "Unknown";
         }
 
-        // Feeding info
         const fedRes = await connection.execute(
             `SELECT MAX(fe.eventDate) AS lastFed, v.name AS fedBy
          FROM FeedingEvent fe
@@ -465,9 +461,8 @@ async function fetchAllVets() {
 
 async function logVaccination(animalID, vaccineID, vetID) {
     return await withOracleDB(async (conn) => {
-        const date = new Date(); // dateGiven
+        const date = new Date();
 
-        // Fetch dosage first
         const doseResult = await conn.execute(
             `SELECT dosage FROM VaccineDosage WHERE vaccineID = :id`,
             [vaccineID],
@@ -478,7 +473,6 @@ async function logVaccination(animalID, vaccineID, vetID) {
 
         const dosage = doseResult.rows[0].DOSAGE;
 
-        // Generate new recordID
         const ridResult = await conn.execute(
             `SELECT NVL(MAX(recordID), 0) + 1 AS NEWID FROM AnimalVaccinationRecord`,
             [],
@@ -570,11 +564,10 @@ async function addNewLocation(locationData) {
         const plusCode = await generatePlusCode(`${neighbourhood}, ${city}, ${province}, ${country}`);
 
         if (!plusCode) {
-            return false; // Location not found
+            return false; 
         }
 
         return await withOracleDB(async (connection) => {
-            // Check if location already exists
             const locationExists = await connection.execute(
                 `SELECT COUNT(*) AS count FROM PlusCodeLocation WHERE plusCode = :plusCode`,
                 [plusCode],
@@ -583,10 +576,9 @@ async function addNewLocation(locationData) {
 
             if (locationExists.rows[0].COUNT > 0) {
                 console.log(`Location with Plus Code ${plusCode} already exists.`);
-                return true; // Location already exists
+                return true; 
             }
 
-            // Insert all location data in a single transaction
             const plusCodeLocationRes = await connection.execute(
                 `INSERT INTO PlusCodeLocation (plusCode, neighbourhood, city) 
                 VALUES (:plusCode, :neighbourhood, :city)`,
@@ -608,7 +600,6 @@ async function addNewLocation(locationData) {
                 { autoCommit: false }
             );
 
-            // Check if all insertions were successful
             if (plusCodeLocationRes.rowsAffected === 0 ||
                 cityProvinceRes.rowsAffected === 0 ||
                 cityNeighbourhoodRes.rowsAffected === 0) {
